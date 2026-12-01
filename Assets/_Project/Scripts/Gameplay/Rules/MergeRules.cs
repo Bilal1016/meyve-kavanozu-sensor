@@ -10,15 +10,17 @@ namespace MeyveKavanozu.Gameplay
     public readonly struct MergeResult
     {
         public readonly MergeOutcome Outcome;
+        public readonly int SourceLevel; // birleşen meyvelerin seviyesi (görevler için), None'da -1
         public readonly int ResultLevel; // Upgrade'de oluşan seviye, diğerlerinde -1
 
-        public MergeResult(MergeOutcome outcome, int resultLevel)
+        public MergeResult(MergeOutcome outcome, int sourceLevel, int resultLevel)
         {
             Outcome = outcome;
+            SourceLevel = sourceLevel;
             ResultLevel = resultLevel;
         }
 
-        public static readonly MergeResult None = new MergeResult(MergeOutcome.None, -1);
+        public static readonly MergeResult None = new MergeResult(MergeOutcome.None, -1, -1);
     }
 
     // Birleştirme kuralı: yalnızca aynı seviyedeki iki meyve birleşir.
@@ -33,8 +35,8 @@ namespace MeyveKavanozu.Gameplay
                 return MergeResult.None;
 
             return levelA == maxLevel
-                ? new MergeResult(MergeOutcome.BothPop, -1)
-                : new MergeResult(MergeOutcome.Upgrade, levelA + 1);
+                ? new MergeResult(MergeOutcome.BothPop, levelA, -1)
+                : new MergeResult(MergeOutcome.Upgrade, levelA, levelA + 1);
         }
     }
 }

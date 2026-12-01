@@ -15,6 +15,7 @@ namespace MeyveKavanozu.Tests
                 var r = MergeRules.Resolve(level, level, MaxLevel);
                 Assert.AreEqual(MergeOutcome.Upgrade, r.Outcome);
                 Assert.AreEqual(level + 1, r.ResultLevel);
+                Assert.AreEqual(level, r.SourceLevel);
             }
         }
 
@@ -31,6 +32,7 @@ namespace MeyveKavanozu.Tests
             var r = MergeRules.Resolve(MaxLevel, MaxLevel, MaxLevel);
             Assert.AreEqual(MergeOutcome.BothPop, r.Outcome);
             Assert.AreEqual(-1, r.ResultLevel);
+            Assert.AreEqual(MaxLevel, r.SourceLevel);
         }
 
         [Test]

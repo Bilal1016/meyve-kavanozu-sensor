@@ -28,7 +28,7 @@ namespace MeyveKavanozu.Tests
         [Test]
         public void Multiplier_IsApplied()
         {
-            Assert.AreEqual(30, ScoreRules.PointsFor(new MergeResult(MergeOutcome.Upgrade, 4), 3, 100));
+            Assert.AreEqual(30, ScoreRules.PointsFor(new MergeResult(MergeOutcome.Upgrade, 3, 4), 3, 100));
         }
 
         [Test]
