@@ -42,7 +42,8 @@ namespace MeyveKavanozu.UI
             // UI animasyonları unscaled time ile (duraklatmada da çalışsın).
             LMotion.Create(0f, 1f, 0.25f)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToAlpha(root);
+                .BindToAlpha(root)
+                .AddTo(gameObject);
             LMotion.Create(Vector3.one * 0.6f, Vector3.one, 0.35f)
                 .WithEase(Ease.OutBack)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)

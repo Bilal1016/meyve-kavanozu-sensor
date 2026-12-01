@@ -82,7 +82,8 @@ namespace MeyveKavanozu.UI
             punch.TryCancel();
             punch = LMotion.Create(Vector3.one * 1.25f, Vector3.one, 0.3f)
                 .WithEase(Ease.OutBack)
-                .BindToLocalScale(face.rectTransform);
+                .BindToLocalScale(face.rectTransform)
+                .AddTo(gameObject);
         }
 
         void Refresh()

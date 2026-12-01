@@ -40,7 +40,8 @@ namespace MeyveKavanozu.UI
             if (animateFill)
                 fillMotion = LMotion.Create(progressFill.fillAmount, q.Progress01, 0.2f)
                     .WithEase(Ease.OutQuad)
-                    .Bind(progressFill, (v, img) => img.fillAmount = v);
+                    .Bind(progressFill, (v, img) => img.fillAmount = v)
+                .AddTo(gameObject);
             else
                 progressFill.fillAmount = q.Progress01;
         }

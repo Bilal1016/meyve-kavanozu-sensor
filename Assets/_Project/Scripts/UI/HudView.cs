@@ -46,7 +46,8 @@ namespace MeyveKavanozu.UI
             punch.TryCancel();
             punch = LMotion.Create(Vector3.one * 1.15f, Vector3.one, 0.2f)
                 .WithEase(Ease.OutQuad)
-                .BindToLocalScale(scoreText.transform);
+                .BindToLocalScale(scoreText.transform)
+                .AddTo(gameObject);
         }
 
         void HandleNext(int level) => nextIcon.Show(chain.Get(level));

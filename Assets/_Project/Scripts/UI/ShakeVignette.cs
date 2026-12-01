@@ -47,7 +47,8 @@ namespace MeyveKavanozu.UI
             pulse = LMotion.Create(1f, 0.6f, 0.45f)
                 .WithEase(Ease.InOutSine)
                 .WithLoops(-1, LoopType.Yoyo)
-                .Bind(this, (v, s) => { s.pulseValue = v; s.Apply(); });
+                .Bind(this, (v, s) => { s.pulseValue = v; s.Apply(); })
+                .AddTo(gameObject);
         }
 
         public void Hide() => Fade(0f);

@@ -59,7 +59,8 @@ namespace MeyveKavanozu.Gameplay
             lid.SetActive(true);
             lidFade = LMotion.Create(on ? 0f : 1f, on ? 1f : 0f, 0.2f)
                 .WithOnComplete(() => { if (!on) lid.SetActive(false); })
-                .Bind(this, (a, jar) => jar.SetLidAlpha(a));
+                .Bind(this, (a, jar) => jar.SetLidAlpha(a))
+                .AddTo(gameObject);
         }
 
         void SetLidAlpha(float a)

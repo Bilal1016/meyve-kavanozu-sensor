@@ -71,7 +71,8 @@ namespace MeyveKavanozu.Gameplay
             var target = Vector3.one * diameter;
             scaleMotion = LMotion.Create(target * fromFactor, target, duration)
                 .WithEase(Ease.OutBack)
-                .BindToLocalScale(transform);
+                .BindToLocalScale(transform)
+                .AddTo(gameObject);
         }
 
         public void OnDespawn()

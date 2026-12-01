@@ -22,7 +22,8 @@ namespace MeyveKavanozu.Core
             motion = LMotion.Punch.Create(basePosition, (Vector3)(direction * amount), Duration)
                 .WithFrequency(6)
                 .WithDampingRatio(0.6f)
-                .BindToPosition(transform);
+                .BindToPosition(transform)
+                .AddTo(gameObject);
         }
 
         void OnDisable()
