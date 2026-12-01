@@ -29,5 +29,11 @@ Bitirme raporu bu dosyadan yazılacak. Her faz sonunda: ne yapıldı, hangi kara
 - **Derleme hatası `Light2D` bulunamadı:** URP'nin 2D sınıfları ayrı bir assembly'de (`Unity.RenderPipelines.Universal.2D.Runtime`). Editor asmdef'ine bu referans eklenince düzeldi. Derleme hatası varken Editor yeniden yüklenmediği için Pipeline sunucusu da açılmamıştı; hata giderilince bağlantı kuruldu.
 - **Console uyarıları:** Android'e geçişte URP'nin kendi shader'larından gelen tip dönüşümü uyarıları; proje kodumuzla ilgisiz, yok sayıldı.
 
+### Tween kütüphanesi: PrimeTween yerine LitMotion
+- İlk tercih PrimeTween'di. Kurulumdan önce lisansı kontrol edilince **MIT olmadığı**, yazarın kendi lisansı olduğu görüldü (ticari oyunda kullanım serbest, kaynak kodun yeniden dağıtımı yasak). Mağazada yayın hedefi ve sade bir lisans tablosu için gerçekten MIT lisanslı **LitMotion 2.0.2** seçildi.
+- LitMotion sıfır GC ayırmalı (zero allocation) çalışır ve Burst/Collections ile hızlıdır; mobilde 60 FPS hedefine uygundur. Bağımlılıkları (Burst, Collections, Mathematics) Unity'nin kendi paketleridir.
+- Kurulum: git adresi + `#v2.0.2` etiketiyle sabitlendi (sürüm kendiliğinden değişmez). `MeyveKavanozu.Runtime` asmdef'ine `LitMotion` ve `LitMotion.Extensions` referansları eklendi; derleme 0 hata, 0 uyarı.
+- MIT lisans metni `CREDITS.md`'nin "Lisans metinleri" bölümüne kopyalandı (Ayarlar > Lisanslar ekranı buradan beslenecek).
+
 ### Açık konu
-- **Tween kütüphanesi henüz eklenmedi.** PrimeTween'in lisansının MIT değil, yazarın kendi lisansı olduğu ortaya çıktı (ticari oyunlarda kullanım serbest, kaynak kodun yeniden dağıtımı yasak). Kurulmadan önce karar bekleniyor.
+- TMP Essential Resources ile gelen **EmojiOne** sprite'larının lisansı belirsiz; oyunda kullanılmayacak, mağaza sürümünden önce kaldırılacak.

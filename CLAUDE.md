@@ -71,7 +71,7 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - **Kavanoz:** cam efekti (yarı saydam, kenar parlaması), altta gölge. **Arka plan:** yumuşak gradyan + bulanık bokeh daireleri, hafif paralaks.
 - **UI kiti:** Kenney UI Pack (CC0) veya kendi ürettiğimiz 9-slice yuvarlak butonlar. Butonlarda gradyan + alt gölge; basınca küçülüp zıplar.
 - **Font:** OFL lisanslı, Türkçe karakterleri (ğ ş ı İ ç ö ü) destekleyen tombul yuvarlak bir font (aday: Fredoka, Baloo 2 — Türkçe karakterleri mutlaka kontrol et). TextMeshPro ile kalın dış çizgi + gölge.
-- **Animasyon:** PrimeTween veya DOTween (ücretsiz sürüm). Her ekran geçişi animasyonlu (scale-bounce, fade, slide). Skor sayarak artar. Birleşmede squash & stretch, meyve rengine göre meyve suyu parçacıkları, uçan "+puan" yazısı.
+- **Animasyon:** LitMotion (MIT; PrimeTween lisansı MIT olmadığı için seçilmedi). Her ekran geçişi animasyonlu (scale-bounce, fade, slide). Skor sayarak artar. Birleşmede squash & stretch, meyve rengine göre meyve suyu parçacıkları, uçan "+puan" yazısı.
 - **Ses:** Kenney ses paketleri (CC0): pop, birleşme (seviye yükseldikçe perde yükselir), buton tıklaması, görev tamamlama jingle'ı. Müzik: CC0 döngü.
 
 ### Ekranlar
@@ -113,7 +113,7 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 10. Her faz sonunda ve önemli bir adım tamamlandığında commit'leri GitHub'a (origin/main) push et.
 
 ## Yol haritası
-- [ ] **Faz 0 – Kurulum:** Unity CLI + Pipeline paketi, `unity status` doğrulaması, git + Unity .gitignore, klasör yapısı, Input System aktif, Portrait kilidi, Android hedefi, tween kütüphanesi, TextMeshPro, `CREDITS.md`, `docs/DEVLOG.md`, boş sahneler.
+- [x] **Faz 0 – Kurulum:** Unity CLI + Pipeline paketi, `unity status` doğrulaması, git + Unity .gitignore, klasör yapısı, Input System aktif, Portrait kilidi, Android hedefi, tween kütüphanesi, TextMeshPro, `CREDITS.md`, `docs/DEVLOG.md`, boş sahneler.
 - [ ] **Faz 1 – Çekirdek oynanış:** kavanoz, nişan + bırakma, birleştirme, skor, sıradaki meyve, oyun sonu; düz renkli geçici görseller; EditMode testleri.
 - [ ] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
 - [ ] **Faz 3 – Görsel üretim hattı:** meyve üreteci betiği, kavanoz, arka plan, parçacıklar, birleşme efektleri.
