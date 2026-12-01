@@ -1,0 +1,122 @@
+# CLAUDE.md — Meyve Kavanozu (çalışma adı)
+
+Bu dosya Claude Code için proje kılavuzudur. Her oturumun başında oku. Bir karar değişirse bu dosyayı da güncelle.
+
+## Proje
+- Yazılım Mühendisliği bitirme projesi. Tek geliştirici + Claude Code. Teslim: 15 Ocak 2027.
+- Tür: Suika tarzı, fizik tabanlı meyve birleştirme bulmacası + **hareket sensörüyle kavanoz sallama** gücü (projenin ana katkısı).
+- Motor: Unity 6.3 LTS, 2D (URP), C#, yeni Input System.
+- Platform: Android (öncelik), iOS (sonra, Mac'te derlenecek). Sadece **dikey (Portrait)** ekran, otomatik döndürme KAPALI (telefon eğilince ekran dönmemeli).
+- Hedef: orta seviye Android telefonda 60 FPS.
+- Hedef: oyunu Google Play Store ve Apple App Store'da yayınlamak. Bu yüzden tüm varlık ve paketler ticari kullanıma uygun lisanslı olmalı.
+
+## Oyun tasarımı
+
+### Temel döngü
+1. Oyuncu ekrana dokunup parmağını yatay sürükleyerek meyveyi kavanozun üstünde hizalar (kesikli nişan çizgisi görünür); parmağını kaldırınca meyve düşer. İki bırakma arasında 0.5 sn bekleme.
+2. Aynı seviyedeki iki meyve değince ortalarında bir üst seviye meyve oluşur (pop + parçacık + ses). İki karpuz birleşince ikisi de patlar ve büyük bonus verir.
+3. Bir meyve kırmızı çizginin üstünde 2 sn kesintisiz kalırsa oyun biter. Yeni bırakılan meyve ilk 1 sn sayılmaz.
+4. Skor: oluşan seviyeye göre üçgensel sayı (1, 3, 6, 10, 15 ...). Kalıcı en iyi skor tutulur.
+
+### Meyve zinciri (`FruitDefinition` ScriptableObject'leri)
+| Sv | Meyve     | Not                          |
+|----|-----------|------------------------------|
+| 0  | Kiraz     | rastgele düşebilir           |
+| 1  | Çilek     | rastgele düşebilir           |
+| 2  | Üzüm      | rastgele düşebilir           |
+| 3  | Mandalina | rastgele düşebilir           |
+| 4  | Portakal  | rastgele düşebilen en büyük  |
+| 5  | Elma      |                              |
+| 6  | Armut     |                              |
+| 7  | Şeftali   |                              |
+| 8  | Ananas    |                              |
+| 9  | Kavun     |                              |
+| 10 | Karpuz    | son seviye                   |
+
+Yarıçaplar seviyeyle büyür; karpuz kavanoz genişliğinin yaklaşık %45'i. Tüm sayılar `GameConfig`'ten ayarlanır.
+
+### Görev sistemi (sağ sütun)
+- Aynı anda 3 aktif görev kartı. Görev türleri:
+  - `MergeLevel` — "2 ananas birleştir" (belirli seviyede N birleştirme)
+  - `CreateFruit` — "Bir kavun oluştur"
+  - `Combo` — "1,5 sn içinde 3 birleştirme yap"
+  - `ReachScore` — "500 puana ulaş"
+  - `DropCount` — "15 meyve bırak"
+- Görev tamamlanınca: kart parlar → SALLA butonuna doğru uçar → **+1 sallama hakkı** (en fazla 3) → yerine yeni görev kayarak gelir. Görevler oyun ilerledikçe zorlaşır.
+- Tanımlar `QuestDefinition` ScriptableObject. İlerleme oyun olaylarını (`OnMerge`, `OnDrop`, `OnScoreChanged`) dinleyerek güncellenir.
+
+### Sallama modu (ana özellik)
+Oyuncunun hakkı varken SALLA butonuna basmasıyla başlar, `GameConfig.shakeDuration` (varsayılan 5 sn) sürer.
+
+- **Eğim → yerçekimi:** `GravitySensor` okunur (yoksa alçak geçiren filtreden geçirilmiş `Accelerometer`). Ekran düzlemindeki (x, y) bileşeni normalize edilip `Physics2D.gravity` yönü yapılır; büyüklük normal yerçekimiyle aynı kalır. Yön yumuşatılarak (Lerp) değişir. Telefon masada düz yatıyorsa (|(x,y)| < 0.3 g) önceki yön korunur.
+- **Sarsma → itki:** `LinearAccelerationSensor` okunur (yoksa yüksek geçiren filtreden geçirilmiş `Accelerometer`). Büyüklük eşiği aşınca tüm meyvelere sarsma yönünde impuls + küçük rastgele bileşen uygulanır. İki itki arası 0.15 sn. Eşik, ayarlardaki hassasiyetle değişir.
+- **Jiroskop (isteğe bağlı):** açısal hıza göre meyvelere hafif tork. Ana mekanik ivmeölçer tabanlıdır.
+- Mod sürerken:
+  - meyve bırakma kapalı, oyun sonu kontrolü durur;
+  - kavanozun üstünde **kapak collider'ı** açılır (meyveler dışarı uçamaz);
+  - meyve hızına üst sınır konur (duvarlardan geçmesin);
+  - ekran kenarında renkli vinyet + geri sayım halkası, hafif kamera sarsıntısı, titreşim.
+- Bitiş: yerçekimi 0.5 sn içinde normale döner, kapak kalkar, 1.5 sn tolerans sonra oyun sonu kontrolü yeniden başlar.
+- Birleştirme kuralları sallama sırasında da aynen çalışır. Aynı çiftin iki kez birleşmesini InstanceID karşılaştırmasıyla önle.
+- **Editor'da test:** `ISensorProvider` arayüzü + iki uygulama:
+  - `DeviceSensorProvider` — gerçek sensörler;
+  - `SimulatedSensorProvider` — ok tuşları/WASD = eğim, Space = sarsma.
+  Editor'da otomatik olarak simülasyon kullanılır; böylece telefonsuz Play mode'da test edilebilir.
+- Input System'de sensörler varsayılan olarak KAPALIDIR: `InputSystem.EnableDevice(...)` ile aç, `.current == null` durumunu ele al. Sensör yoksa yedek: ekranda hızlı kaydırma (swipe) hareketi sarsma itkisi üretir.
+
+## Görsel stil ve arayüz
+Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casual mobil oyun. **Hiçbir oyunun görseli, adı veya logosu kopyalanmaz.** "Suika" ve "Candy Crush" adları oyunun içinde ve mağaza sayfasında geçmez.
+
+- **Meyveler:** kendi Python betiğimizle (`Tools/ArtGen/`) üretilen orijinal görseller. Radyal gradyan gövde, ince koyu dış çizgi, üstte parlak yansıma, alt kenarda rim light, yaprak/sap, isteğe bağlı sevimli yüz (göz + allık). 4 kat büyük çizip küçült (pürüzsüz kenar). 512 px PNG, şeffaf arka plan, tutarlı palet. Pivot merkezde; görselin çemberi collider ile birebir örtüşür (kenar boşluğu yok).
+- **Kavanoz:** cam efekti (yarı saydam, kenar parlaması), altta gölge. **Arka plan:** yumuşak gradyan + bulanık bokeh daireleri, hafif paralaks.
+- **UI kiti:** Kenney UI Pack (CC0) veya kendi ürettiğimiz 9-slice yuvarlak butonlar. Butonlarda gradyan + alt gölge; basınca küçülüp zıplar.
+- **Font:** OFL lisanslı, Türkçe karakterleri (ğ ş ı İ ç ö ü) destekleyen tombul yuvarlak bir font (aday: Fredoka, Baloo 2 — Türkçe karakterleri mutlaka kontrol et). TextMeshPro ile kalın dış çizgi + gölge.
+- **Animasyon:** PrimeTween veya DOTween (ücretsiz sürüm). Her ekran geçişi animasyonlu (scale-bounce, fade, slide). Skor sayarak artar. Birleşmede squash & stretch, meyve rengine göre meyve suyu parçacıkları, uçan "+puan" yazısı.
+- **Ses:** Kenney ses paketleri (CC0): pop, birleşme (seviye yükseldikçe perde yükselir), buton tıklaması, görev tamamlama jingle'ı. Müzik: CC0 döngü.
+
+### Ekranlar
+1. **Boot/Splash:** logo animasyonu → ana menü.
+2. **Ana menü:** zıplayan oyun logosu, nabız atan büyük OYNA butonu, en iyi skor, ayarlar; arka planda yavaşça süzülen meyveler.
+3. **Oyun HUD'u (dikey):**
+   - Üst bar: duraklat (sol), skor (orta, büyük), en iyi skor (küçük).
+   - Sol ~%72: kavanoz.
+   - Sağ ~%25 sütun: üstte "Sıradaki" balonu; ortada 3 görev kartı (ikon + kısa metin + ilerleme çubuğu); altta yuvarlak SALLA butonu (3 noktalı hak göstergesi; hak varken parlar ve nabız atar).
+4. **Duraklatma:** arka plan karartılır/bulanıklaşır, panel zıplayarak gelir: Devam, Yeniden Başla, Ayarlar, Ana Menü. `Time.timeScale = 0`; UI animasyonları unscaled time kullanır.
+5. **Ayarlar:** müzik, efekt sesi, titreşim, eğim hassasiyeti, "telefonu düz tut → kalibre et", **Lisanslar / Katkıda Bulunanlar** bölümü (içeriği `CREDITS.md`'den gelir; MIT lisans metinleri dahil, kaydırılabilir metin).
+6. **Oyun sonu:** skor sayarak gelir, yeni rekorda konfeti, ulaşılan en büyük meyve, Tekrar Oyna / Ana Menü.
+7. **İlk sallama öğreticisi:** ilk hak kazanıldığında kısa animasyonlu ipucu ("Telefonu eğ ve salla!").
+
+- Canvas Scaler: Scale With Screen Size, referans 1080x1920, match 0.5. **Safe area** (çentik) desteği.
+- Test çözünürlükleri: 1080x1920, 1080x2400 (20:9), 1170x2532.
+
+## Mimari
+- Klasörler: `Assets/_Project/{Scripts/{Core,Gameplay,Sensors,Quests,UI,Audio,Data,Editor}, Prefabs, Scenes, Data, Art, Audio, Fonts}`. Görsel üretim betikleri `Tools/ArtGen/` (Assets dışında).
+- Sahneler: `Boot`, `MainMenu`, `Game`.
+- `GameManager` durum makinesi: `Menu`, `Playing`, `Paused`, `ShakeMode`, `GameOver`. Sistemler C# event'leriyle haberleşir; gereksiz singleton yok.
+- Veri: `FruitDefinition`, `FruitChain`, `QuestDefinition`, `GameConfig` (ayarlanabilir tüm sayılar burada).
+- Kayıt: en iyi skor ve ayarlar PlayerPrefs'te.
+- Nesne havuzu: meyveler ve parçacıklar.
+- Fizik: Rigidbody2D Interpolate; küçük meyvelerde Continuous collision; kavanoz duvarları kalın BoxCollider2D; PhysicsMaterial2D (hafif sürtünme, az zıplama).
+- **Sahne ve prefab kurulumu Editor betikleriyle** yapılır (`Tools > Build ...` menüleri). `.unity` / `.prefab` YAML dosyaları elle düzenlenmez; sahneler her zaman yeniden üretilebilir olmalı.
+- Testler (EditMode): birleştirme kuralları, skor hesabı, görev ilerlemesi, sensör filtresi matematiği.
+
+## Claude Code çalışma kuralları
+1. Her fazı **plan modunda** başlat: önce planı göster, onayımı bekle.
+2. Küçük adımlarla ilerle. Her değişiklikten sonra derle ve Console'da hata olmadığını doğrula (Unity CLI). Anlamlıysa Play mode'da dene; mümkünse ekran görüntüsü al ve bana göster.
+3. Derleme hatası varken commit atma. Tamamlanan her adım için kısa Türkçe commit mesajı yaz.
+4. Kod tanımlayıcıları İngilizce; yorumlar kısa ve Türkçe (savunmada anlatabilmem için).
+5. Her faz sonunda `docs/DEVLOG.md`'ye Türkçe özet ekle: ne yapıldı, hangi teknik karar neden alındı, karşılaşılan sorunlar ve çözümleri. Bitirme raporu buradan yazılacak.
+6. Yalnızca **CC0, MIT, OFL** ya da ticari kullanıma açıkça izin veren ücretsiz lisanslı varlık ve paket kullan. Her birini `CREDITS.md`'ye yaz (ad, kaynak URL, lisans). Ücretli varlık ekleme. Yeni paket eklemeden önce sor.
+7. Varlık silmeden veya ProjectSettings'te kapsam dışı bir değişiklik yapmadan önce sor.
+8. Görsel işlerde sonucu ekran görüntüsüyle göster; görsel kararlarda son söz benim.
+9. Aşağıdaki yol haritasını güncel tut (biten fazları işaretle).
+10. Her faz sonunda ve önemli bir adım tamamlandığında commit'leri GitHub'a (origin/main) push et.
+
+## Yol haritası
+- [ ] **Faz 0 – Kurulum:** Unity CLI + Pipeline paketi, `unity status` doğrulaması, git + Unity .gitignore, klasör yapısı, Input System aktif, Portrait kilidi, Android hedefi, tween kütüphanesi, TextMeshPro, `CREDITS.md`, `docs/DEVLOG.md`, boş sahneler.
+- [ ] **Faz 1 – Çekirdek oynanış:** kavanoz, nişan + bırakma, birleştirme, skor, sıradaki meyve, oyun sonu; düz renkli geçici görseller; EditMode testleri.
+- [ ] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
+- [ ] **Faz 3 – Görsel üretim hattı:** meyve üreteci betiği, kavanoz, arka plan, parçacıklar, birleşme efektleri.
+- [ ] **Faz 4 – Arayüz:** ana menü, HUD, duraklatma, ayarlar, oyun sonu, sahne geçişleri, safe area, sallama öğreticisi.
+- [ ] **Faz 5 – Ses ve cila:** müzik/SFX, titreşim, performans (60 FPS), nesne havuzu, son rötuşlar.
+- [ ] **Faz 6 – Cihaz testi:** Android build, farklı cihazlarda sensör ayarı, hata düzeltme, GEQ anketi için test sürümü. Mağazaya ilk yüklemeden önce kalıcı paket adı (Android) ve Bundle ID (iOS) belirlenecek.
