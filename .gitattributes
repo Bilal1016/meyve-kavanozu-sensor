@@ -1,0 +1,21 @@
+# Satır sonları: metin dosyaları otomatik, Unity YAML'ları birleştirmede metin olarak ele alınır
+* text=auto
+*.cs text diff=csharp
+*.md text
+*.json text
+*.asmdef text
+*.unity text merge=unityyamlmerge eol=lf
+*.prefab text merge=unityyamlmerge eol=lf
+*.asset text merge=unityyamlmerge eol=lf
+*.mat text merge=unityyamlmerge eol=lf
+*.meta text eol=lf
+*.inputactions text
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.psd binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.ttf binary
+*.otf binary
