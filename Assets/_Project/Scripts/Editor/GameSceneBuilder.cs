@@ -3,6 +3,7 @@ using System.IO;
 using MeyveKavanozu.Core;
 using MeyveKavanozu.Data;
 using MeyveKavanozu.Gameplay;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -62,6 +63,42 @@ namespace MeyveKavanozu.EditorTools
             var jar = new GameObject("Jar").AddComponent<Jar>();
             jar.Build(config, square);
 
+            var fruitPrefab = BuildFruitPrefab(circle);
+
+            // ---- Sistemler (C# olaylarıyla haberleşir; referanslar burada bağlanır) ----
+            var game = new GameObject("GameManager").AddComponent<GameManager>();
+            var factory = new GameObject("Fruits").AddComponent<FruitFactory>();
+            var merges = new GameObject("MergeSystem").AddComponent<MergeSystem>();
+            var score = new GameObject("ScoreManager").AddComponent<ScoreManager>();
+            var overflow = new GameObject("OverflowMonitor").AddComponent<OverflowMonitor>();
+            var dropper = new GameObject("Dropper").AddComponent<FruitDropper>();
+            var aim = new GameObject("AimLine").AddComponent<AimLine>();
+            aim.transform.SetParent(dropper.transform, false);
+
+            Set(game, "factory", factory);
+            Set(factory, "config", config);
+            Set(factory, "chain", chain);
+            Set(factory, "prefab", fruitPrefab);
+            Set(factory, "mergeSystem", merges);
+            Set(merges, "config", config);
+            Set(merges, "factory", factory);
+            Set(score, "config", config);
+            Set(score, "mergeSystem", merges);
+            Set(score, "game", game);
+            Set(overflow, "config", config);
+            Set(overflow, "game", game);
+            Set(overflow, "factory", factory);
+            Set(overflow, "jar", jar);
+            Set(aim, "config", config);
+            Set(aim, "dashSprite", square);
+            Set(dropper, "config", config);
+            Set(dropper, "game", game);
+            Set(dropper, "factory", factory);
+            Set(dropper, "aimLine", aim);
+            Set(dropper, "cam", camGo.GetComponent<Camera>());
+
+            GameUIBuilder.Build(game, score, dropper, chain, circle);
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");
         }
@@ -104,6 +141,49 @@ namespace MeyveKavanozu.EditorTools
             chain.EditorSetFruits(defs);
             EditorUtility.SetDirty(chain);
             return chain;
+        }
+
+        // ---------- Meyve prefab'ı (her seferinde yeniden üretilir) ----------
+
+        const string FruitPrefabPath = ProjectRoot + "/Prefabs/Fruit.prefab";
+
+        static Fruit BuildFruitPrefab(Sprite circle)
+        {
+            var go = new GameObject("Fruit");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = circle;
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            var col = go.AddComponent<CircleCollider2D>();
+            col.radius = 0.5f; // görsel çemberle birebir (transform ölçeği = çap)
+
+            // Seviye numarası (geçici görsel). Meyveyle birlikte ölçeklenir.
+            var labelGo = new GameObject("Label");
+            labelGo.transform.SetParent(go.transform, false);
+            var tmp = labelGo.AddComponent<TextMeshPro>();
+            tmp.font = TMP_Settings.defaultFontAsset;
+            tmp.text = "0";
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 0.1f;
+            tmp.fontSizeMax = 10f;
+            tmp.rectTransform.sizeDelta = new Vector2(0.6f, 0.6f);
+            tmp.GetComponent<MeshRenderer>().sortingOrder = 1;
+
+            var view = go.AddComponent<FruitView>();
+            Set(view, "body", sr);
+            Set(view, "label", tmp);
+            Set(view, "placeholderSprite", circle);
+
+            var fruit = go.AddComponent<Fruit>();
+            Set(fruit, "body", rb);
+            Set(fruit, "circle", col);
+            Set(fruit, "view", view);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, FruitPrefabPath);
+            Object.DestroyImmediate(go);
+            return prefab.GetComponent<Fruit>();
         }
 
         // ---------- Geçici sprite'lar (betikle çizilen kendi PNG'lerimiz) ----------

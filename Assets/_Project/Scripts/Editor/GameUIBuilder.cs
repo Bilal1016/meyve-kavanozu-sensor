@@ -1,0 +1,165 @@
+using MeyveKavanozu.Core;
+using MeyveKavanozu.Data;
+using MeyveKavanozu.Gameplay;
+using MeyveKavanozu.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+using static MeyveKavanozu.EditorTools.GameSceneBuilder;
+
+namespace MeyveKavanozu.EditorTools
+{
+    // Game sahnesinin GEÇİCİ arayüzü (Faz 4'te gerçek tasarımla değişecek).
+    // Referans çözünürlük 1080x1920, match 0.5.
+    static class GameUIBuilder
+    {
+        static readonly Color TextDark = new Color(0.36f, 0.22f, 0.12f);
+        static readonly Color ButtonGreen = new Color(0.3f, 0.75f, 0.42f);
+        static readonly Color NewBestOrange = new Color(1f, 0.55f, 0.1f);
+
+        public static void Build(GameManager game, ScoreManager score, FruitDropper dropper, FruitChain chain, Sprite circle)
+        {
+            var roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            // ---- Canvas + EventSystem ----
+            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasGo.AddComponent<GraphicRaycaster>();
+            var canvasRt = (RectTransform)canvasGo.transform;
+
+            var es = new GameObject("EventSystem", typeof(EventSystem));
+            es.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+
+            // ---- HUD ----
+            var hudRt = Rect("HUD", canvasRt);
+            Stretch(hudRt);
+            var hud = hudRt.gameObject.AddComponent<HudView>();
+
+            var scoreText = Text(hudRt, "Score", "0", 110, TextDark, FontStyles.Bold);
+            Place(scoreText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(600, 130));
+            var bestText = Text(hudRt, "Best", "En iyi: 0", 42, TextDark, FontStyles.Normal);
+            Place(bestText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(600, 60));
+
+            // Sağ sütunun üstü: sıradaki meyve.
+            var nextRt = Rect("Next", hudRt);
+            Place(nextRt, new Vector2(1f, 1f), new Vector2(-20f, -250f), new Vector2(250, 250));
+            var nextLabel = Text(nextRt, "Label", "Sıradaki", 44, TextDark, FontStyles.Bold);
+            Place(nextLabel.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(250, 60));
+
+            var iconRt = Rect("Icon", nextRt);
+            Place(iconRt, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(140, 140));
+            var iconImage = iconRt.gameObject.AddComponent<Image>();
+            iconImage.sprite = circle;
+            iconImage.raycastTarget = false;
+            var iconLabel = Text(iconRt, "Level", "0", 64, Color.white, FontStyles.Bold);
+            Stretch(iconLabel.rectTransform);
+            var icon = iconRt.gameObject.AddComponent<FruitIconView>();
+            Set(icon, "image", iconImage);
+            Set(icon, "label", iconLabel);
+            Set(icon, "placeholderSprite", circle);
+
+            Set(hud, "score", score);
+            Set(hud, "dropper", dropper);
+            Set(hud, "chain", chain);
+            Set(hud, "scoreText", scoreText);
+            Set(hud, "bestText", bestText);
+            Set(hud, "nextIcon", icon);
+
+            // ---- Oyun sonu paneli ----
+            var goRt = Rect("GameOver", canvasRt);
+            Stretch(goRt);
+            var goPanel = goRt.gameObject.AddComponent<GameOverPanel>();
+
+            var rootRt = Rect("Root", goRt);
+            Stretch(rootRt);
+            var dim = rootRt.gameObject.AddComponent<Image>();
+            dim.color = new Color(0f, 0f, 0f, 0.6f); // arkadaki dokunuşları da engeller
+            var group = rootRt.gameObject.AddComponent<CanvasGroup>();
+
+            var panelRt = Rect("Panel", rootRt);
+            Place(panelRt, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 780));
+            var panelImg = panelRt.gameObject.AddComponent<Image>();
+            panelImg.sprite = roundSprite;
+            panelImg.type = Image.Type.Sliced;
+            panelImg.pixelsPerUnitMultiplier = 0.25f; // daha yuvarlak köşe
+
+            var title = Text(panelRt, "Title", "Oyun bitti", 96, TextDark, FontStyles.Bold);
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(760, 120));
+            var goScore = Text(panelRt, "Score", "Skor: 0", 70, TextDark, FontStyles.Bold);
+            Place(goScore.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(760, 90));
+            var goBest = Text(panelRt, "Best", "En iyi: 0", 48, TextDark, FontStyles.Normal);
+            Place(goBest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 25), new Vector2(760, 70));
+            var newBest = Text(panelRt, "NewBest", "Yeni rekor!", 54, NewBestOrange, FontStyles.Bold);
+            Place(newBest.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(760, 70));
+
+            var btnRt = Rect("RestartButton", panelRt);
+            Place(btnRt, new Vector2(0.5f, 0.5f), new Vector2(0, -240), new Vector2(520, 150));
+            var btnImg = btnRt.gameObject.AddComponent<Image>();
+            btnImg.sprite = roundSprite;
+            btnImg.type = Image.Type.Sliced;
+            btnImg.pixelsPerUnitMultiplier = 0.25f;
+            btnImg.color = ButtonGreen;
+            var btn = btnRt.gameObject.AddComponent<Button>();
+            btn.targetGraphic = btnImg;
+            var btnText = Text(btnRt, "Text", "Tekrar oyna", 64, Color.white, FontStyles.Bold);
+            Stretch(btnText.rectTransform);
+
+            Set(goPanel, "game", game);
+            Set(goPanel, "score", score);
+            Set(goPanel, "root", group);
+            Set(goPanel, "panel", panelRt);
+            Set(goPanel, "scoreText", goScore);
+            Set(goPanel, "bestText", goBest);
+            Set(goPanel, "newBestLabel", newBest.gameObject);
+            Set(goPanel, "restartButton", btn);
+        }
+
+        // ---------- Yardımcılar ----------
+
+        static RectTransform Rect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return (RectTransform)go.transform;
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+        }
+
+        // anchor = pivot; konum anchor'a göre.
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+        }
+
+        static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color color, FontStyles style)
+        {
+            var rt = Rect(name, parent);
+            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            t.font = TMP_Settings.defaultFontAsset;
+            t.text = text;
+            t.fontSize = size;
+            t.color = color;
+            t.fontStyle = style;
+            t.alignment = TextAlignmentOptions.Center;
+            t.raycastTarget = false; // yazılar dokunuşu engellemesin
+            return t;
+        }
+    }
+}
