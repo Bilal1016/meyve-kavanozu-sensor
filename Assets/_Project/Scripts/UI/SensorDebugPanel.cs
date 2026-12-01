@@ -167,7 +167,6 @@ namespace MeyveKavanozu.UI
             s.gyroTorque = Slider("Tork katsayısı", s.gyroTorque, 0f, 0.5f);
             s.swipeThreshold = Slider("Swipe eşiği (ekran/sn)", s.swipeThreshold, 0.5f, 6f);
             if (swipe != null) swipe.ForceEnabled = GUILayout.Toggle(swipe.ForceEnabled, " Swipe'ı zorla (sensör varken de)", toggle);
-            SaveData.VibrationEnabled = GUILayout.Toggle(SaveData.VibrationEnabled, " Titreşim", toggle);
 
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("+1 hak", button, GUILayout.Height(44f))) quests.DebugAddCharge();

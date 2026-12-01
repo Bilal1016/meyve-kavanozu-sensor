@@ -56,3 +56,35 @@ MonoBehaviour:
   gameOverDelay: 2
   newFruitGraceTime: 1
   dangerBlinkRate: 4
+  activeQuestCount: 3
+  questsPerTier: 3
+  maxShakeCharges: 3
+  startShakeCharges: 0
+  questReplaceDelay: 0.9
+  shake:
+    duration: 5
+    gravityReturnDuration: 0.5
+    overflowGraceAfter: 1.5
+    flatThreshold: 0.3
+    gravitySmoothSpeed: 8
+    shakeThreshold: 1.2
+    impulseCooldown: 0.15
+    impulseMinDeltaV: 3
+    impulseMaxDeltaV: 9
+    fullStrengthRatio: 2.5
+    impulseRandom: 0.25
+    invertImpulse: 0
+    useGyroTorque: 1
+    gyroTorque: 0.05
+    maxSpeed: 16
+    gravityLowPassTau: 0.15
+    linearHighPassTau: 0.3
+    swipeThreshold: 2.5
+    android:
+      invertX: 0
+      invertY: 0
+    ios:
+      invertX: 0
+      invertY: 0
+    cameraShakeAmount: 0.12
+    lidExtraHeight: 1

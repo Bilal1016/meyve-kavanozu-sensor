@@ -84,3 +84,64 @@ Bitirme raporu bu dosyadan yazılacak. Her faz sonunda: ne yapıldı, hangi kara
 ### Sonraki faza notlar
 - 20:9 ekranlarda kavanozun altında ve HUD ile kavanoz arasında boşluk kalıyor (`extraHeightTopShare` ile ayarlanabilir); nihai düzen Faz 4'te.
 - Meyve hızına üst sınır ve kapak collider'ı Faz 2'de (sallama modu).
+
+---
+
+## Faz 2 – Görevler + sallama modu (1–2 Aralık 2026)
+
+### Yapılanlar
+- **Görev kuralları (saf C#, `Scripts/Quests/Rules`):** `QuestTemplate` (şablon verisi), `QuestInstance` (ilerleme), `ComboCounter` (kayan pencere), `QuestGenerator` (tier'a göre üretim, tohumlu Random), `QuestBoard` (3 slot, tamamlanma, zorluk kademesi), `QuestText` (Türkçe metinler). `ShakeCharges` (0–3 hak) `Gameplay/Rules`'ta.
+- **`MergeResult.SourceLevel` eklendi:** "2 kez ananas birleştir" görevi birleşen seviyeyi bilmeli; karpuz patlamasında oluşan seviye yok (−1) ama kaynak seviye 10.
+- **Görev sistemi:** 6 `QuestDefinition` asset'i (sahne kurucusu yoksa üretir, varsa dokunmaz). `QuestManager` Faz 1 olaylarını (`OnDrop`, `OnMerge`, `OnScoreChanged`) dinler; tamamlanınca +1 hak, 0.9 sn sonra yerine yeni görev. Her 3 tamamlanan görevde zorluk bir kademe artar (seviye/adet büyür, üst sınırla kırpılır). `Combo` görevi 1. kademede açılır. Aynı türden iki kart aynı anda çıkmaz.
+- **Geçici görev UI'ı:** sağ sütunda 3 kart (meyve ikonu + metin + ilerleme çubuğu). Tamamlanınca kart parlar, sarı ödül yıldızı SALLA butonuna uçar, buton zıplar, yeni kart sağdan kayarak gelir. SALLA butonu: 3 noktalı hak göstergesi, hak varken nabız atar, sallama sırasında geri sayım halkası.
+- **Sensör filtre matematiği (saf C#, `Scripts/Sensors/Math`):** üstel alçak/yüksek geçiren filtre, `TiltGravity` (eğim → yön, düz yatma kuralı, açısal yumuşatma), `ShakeDetector` (eşik + bekleme + güç), `SwipeShakeDetector`, `SensorMath` (birim dönüşümü, eksen düzeltme, itki yönü).
+- **Sensör sağlayıcıları:** `ISensorProvider`; `DeviceSensorProvider` (GravitySensor / LinearAccelerationSensor, yoksa ivmeölçer + filtre; Gyroscope isteğe bağlı; `EnableDevice`, 60 Hz örnekleme, `.current == null` her yerde ele alınıyor) ve `SimulatedSensorProvider` (oklar/WASD eğim, Space sarsma, Q/E jiroskop, F masada düz). Editor'da otomatik simülasyon.
+- **`SensorHub`:** sağlayıcının sahibi ve yaşam döngüsü (talep bayrakları: hak var / sallama sürüyor / debug paneli açık). Ayarların çalışma anı kopyası da burada.
+- **Sallama modu (`ShakeController`):** `GameManager`'a `ShakeMode` geçişleri. Eğimle `Physics2D.gravity` yönü (büyüklük sabit 9.81), sarsmada tüm meyvelere aynı hız değişimi (kütleyle ölçeklenen impuls) + rastgele pay, jiroskopla hafif tork, hız sınırı (16 birim/sn), kapak (tavan + yan uzantılar), vinyet, kamera sarsıntısı. Bitiş: yerçekimi 0.5 sn'de açısal olarak normale döner → kapak kalkar → `Playing`; oyun sonu kontrolü 1.5 sn bekler ve sayaçlar sıfırdan başlar.
+- **Swipe yedeği:** ivme sensörü yoksa sallama sırasında hızlı kaydırma, kaydırma yönünde itki verir (debug panelinden zorla açılabilir).
+- **Development build debug paneli (`SensorDebugPanel`):** canlı sensör değerleri (ham yerçekimi, birim, lineer ivme + tepe, jiroskop, `Physics2D.gravity` açısı, FPS), sekmelerde eşik kaydırıcıları, eksen çevirme, itki yönü, +1 hak / SALLA / Bitir / Kaydet / Sıfırla / Logla. Yalnızca `DEVELOPMENT_BUILD || UNITY_EDITOR` ile derlenir.
+- **Android:** `Tools > Build > Android Dev APK` (IL2CPP, ARM64, development; ~47 MB, ~8 dk). vivo V2318 (Android 16, API 36) üzerinde kuruldu ve oynandı.
+- **Testler:** 40 yeni EditMode testi (toplam 68, hepsi geçiyor): görev türleri, combo penceresi sınırı, ReachScore hedefinin mevcut skorun üstünde üretilmesi, zorluk artışı ve sınırlar, tür tekrarı yok, hak üst sınırı, Türkçe metinler, filtrelerin yakınsaması ve kare hızından bağımsızlığı, düz yatma kuralı, zıt yöne dönüşte büyüklüğün korunması, eşik/bekleme/hassasiyet, swipe eşiği ve parmak kaldırınca sıfırlanma, eylemsizlik yönü.
+
+### Teknik kararlar
+- **Saf sınıflar + ince MonoBehaviour'lar:** görev ve sensör mantığı Unity'siz test edildi; telefona gitmeden önce filtre ve eşik davranışı doğrulandı.
+- **Kare hızından bağımsız filtre:** `α = 1 − e^(−dt/τ)`. Sabit α kullanılsaydı 30 FPS ve 60 FPS'te aynı filtre farklı gecikme verirdi; test 30 ve 120 FPS'te aynı sonucu doğruluyor.
+- **Yön açısal yumuşatılıyor (Lerp + normalize yerine):** telefon ters çevrilince vektörel Lerp sıfırdan geçip yön sıçrar; açı üzerinden dönünce büyüklük hep 1 kalıyor.
+- **İtki yönü = eylemsizlik (varsayılan):** gerçek bir kavanozu sağa ittiğinizde içindekiler kavanoza göre sola savrulur, çünkü cam ivmelenirken içerik eylemsizliği nedeniyle yerinde kalmak ister. Oyunda kavanoz ekrana sabit olduğundan bu, "telefonun ivmesinin tersine itki" demektir. `invertImpulse` ile ters çevrilebilir. **Android cihaz testinde eylemsizlik yönü doğal bulundu, varsayılan değişmedi.**
+- **Her meyveye aynı hız değişimi:** sabit impuls verilseydi büyük meyveler neredeyse kıpırdamaz, küçükler fırlardı; `Δv × kütle` ile hepsi benzer savrulur, ağırlık farkı çarpışmalarda hissedilir.
+- **Sensör ısınması:** sensörler yalnızca mod başında açılsaydı ilk kareler sıfır/gecikmeli gelirdi (alçak geçiren filtre de ilk değerden başlar). Hak > 0 olunca önceden açılıyor; hak bitince ve `OnApplicationPause`'da kapanıyor (pil).
+- **Platform eksen/birim düzeltmesi:** `ShakeSettings.android/ios` (X/Y çevirme). Yerçekimi büyüklüğü ~9.8 gelirse m/s² kabul edilip g'ye çevriliyor. Varsayılanlar Android'e göre.
+- **Ayarlar çalışma anında kopyalanıyor:** debug paneli `GameConfig` asset'ini değil kopyayı değiştiriyor (Editor'da Play mode sırasında SO değişiklikleri kalıcı olurdu). Cihazda bulunan değerler kaydedilip asset'e elle aktarılıyor.
+- **`Physics2D.gravity` geri yükleme:** global bir proje ayarı; sallama ortasında Restart ya da Play mode çıkışında bozuk kalmasın diye `OnDisable`'da başlangıç değerine dönüyor.
+- **Kapak yan uzantılı:** kapak doğrudan ağza konsaydı ağızdan hafif taşan meyvelerle çakışıp onları dışarı itebilirdi; tavan 1 birim yukarıda, yan duvarlar ağızdan tavana uzanıyor.
+- **Elde tutulan meyve:** zaten `simulated=false` olduğundan yerçekimi, itki, tork ve hız sınırı yalnızca simüle meyvelere uygulanıyor; nişan mod başında iptal ediliyor, mod bitince parmak kaldırmak yanlışlıkla bırakma yapmıyor.
+- **Debug paneli IMGUI ile ve sahneye eklenmeden:** `RuntimeInitializeOnLoadMethod` ile Game sahnesinde kendini oluşturuyor; sürüm build'inde dosya hiç derlenmiyor, sahnede eksik betik referansı da kalmıyor. EventSystem IMGUI'yi görmediği için panel alanı `DevOverlay` ile meyve bırakma ve swipe girdisinden düşülüyor.
+- **Titreşim kaldırıldı:** başta JNI ile (API 31+ `VibratorManager`, 26+ `VibrationEffect`, 25 eski API) ve manifest'e Editor betiğiyle eklenen VIBRATE izniyle yapıldı. Cihaz testinden sonra titreşime ihtiyaç duyulmadığına karar verildi ve **tasarımdan tamamen çıkarıldı** (kod, izin, ayar). APK artık VIBRATE izni istemiyor (mağaza izin listesi de sadeleşti).
+
+### Doğrulama
+- **Editor (simülasyon, CLI ile klavye/fare olayı basılarak):**
+  - Eğim: sola → yerçekimi açısı −146° (dik konum −90°), |g| hep 9.81; ters çevirince 90°; "masada düz" (F) iken yön korundu.
+  - Elde tutulan meyve sallama boyunca 0.0000 birim hareket etti; aynı anda havada düşen meyve eğik yerçekimiyle yana aktı.
+  - Telefon sola ivmelenince (Space + sol) ortalama yatay hız −2.97 → +2.94 (meyveler sağa: eylemsizlik).
+  - Sallama sırasında bırakma yok sayıldı; bitişte yerçekimi (0, −9.81), kapak kalktı, tolerans 1.50 sn; ardından bırakma ve `OnDrop` normal çalıştı.
+  - Sallama sırasında 7–12 birleşme gerçekleşti. Çizgi üstüne sabitlenen meyveyle oyun **3.49 sn** sonra bitti (1.5 sn tolerans + 2 sn).
+  - Sallama ortasında Restart: yerçekimi normale döndü, yeni oyun `Playing` başladı, Console 0 hata.
+  - Sensör yaşam döngüsü: hak 0→1 açıldı, pause'da kapandı/açıldı, talep yokken kapandı.
+  - Swipe: yavaş sürükleme itki vermedi, hızlı sağa kaydırma sağa itki verdi; sensörler geri gelince swipe kapandı.
+- **Android cihaz (vivo V2318, Android 16):** eğimle meyveler istenen yöne aktı (eksen çevirme gerekmedi), sarsma savrulması iyi; varsayılan değerler (eşik 1.2 g, Δv 3–9, bekleme 0.15 sn, eylemsizlik yönü) korundu ve `GameConfig.asset`'e yazıldı.
+- Ekran görüntüleri: `docs/screenshots/faz2/` (görev kartları, görev tamamlanınca, sallama ortası 1080x1920 ve 1080x2400).
+
+### Sorunlar ve çözümleri
+- **Restart sonrası yüzlerce `MissingReferenceException`:** sonsuz döngülü LitMotion animasyonları (SALLA nabzı, vinyet) sahne yeniden yüklenince yok edilmiş UI nesnelerine yazmaya devam ediyordu. Tüm bağlı animasyonlara `.AddTo(gameObject)` eklendi (Faz 1'in HUD/oyun sonu animasyonları dahil).
+- **Play mode çıkışında havuz hatası (Faz 1'den kalma):** Unity havuzu temizlerken zaten yok edilmiş meyveye erişiyordu; `actionOnDestroy`'a null kontrolü eklendi.
+- **`Gyroscope` belirsiz referans:** hem `UnityEngine` hem `UnityEngine.InputSystem`'de var; takma adla çözüldü.
+- **Debug panelinin engellediği alan neredeyse tüm ekrandı:** üstteki panel ile alt köşedeki düğmenin birleşimi alınıyordu; düğme panelin hemen üstüne taşındı.
+- **Cihaz logları görünmedi:** vivo ROM'u uygulama loglarını logcat'e düşürmüyor (oyun sürecinden 0 satır). Development build debuggable olduğundan kaydedilen ayarlar `adb shell run-as` ile PlayerPrefs dosyasından okundu.
+- **Kaldırılan VIBRATE izni APK'da kaldı:** Unity'nin artımlı Android build'i önceki Gradle projesinin manifest'ini (`Library/Bee/Android/.../AndroidManifest.xml`) yeniden kullandı. `Tools > Build > Android Dev APK (Clean)` (`BuildOptions.CleanBuildCache`) eklendi; manifest/izin değişince temiz build alınmalı.
+- **Yeni görev kartı ekran görüntüsünde boş:** hata değil; görüntü kartın sağdan kayarak geldiği ana denk gelmişti.
+
+### Sonraki faza notlar
+- **iOS'ta eksen işaretleri doğrulanacak** (Input System iOS'ta da g ve aynı yön vermeli; `ShakeSettings.ios` ile düzeltilebilir). Faz 6.
+- Elde tutulan meyve kapak tavanıyla aynı yükseklikte görünüyor (çarpışma yok, yalnızca görsel çakışma); Faz 3/4 görselinde ele alınacak.
+- Vinyet, kart ve buton görselleri geçici (Faz 3/4). Sallama öğreticisi Faz 4'te.
+- Dev APK şimdilik yalnızca Game sahnesini içeriyor; Boot/MainMenu Faz 4'te dolunca tam sahne listesine geçilecek.

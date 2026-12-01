@@ -28,7 +28,7 @@ namespace MeyveKavanozu.Gameplay
         Vector2 baseGravity;
         TiltGravity tilt;
         ShakeDetector detector;
-        float endTime, returnStart, lastVibration = float.NegativeInfinity;
+        float endTime, returnStart;
         Vector2 returnFrom;
 
         public event Action OnShakeStarted;
@@ -83,7 +83,6 @@ namespace MeyveKavanozu.Gameplay
             phase = Phase.Active;
 
             jar.SetLidActive(true);
-            Haptics.Vibrate(s.vibrationMs * 2);
             OnShakeStarted?.Invoke();
             return true;
         }
@@ -169,11 +168,6 @@ namespace MeyveKavanozu.Gameplay
             }
 
             if (cameraShake != null) cameraShake.Kick(direction, s.cameraShakeAmount * (0.5f + 0.5f * strength01));
-            if (Time.unscaledTime - lastVibration >= s.vibrationMinInterval)
-            {
-                lastVibration = Time.unscaledTime;
-                Haptics.Vibrate(s.vibrationMs);
-            }
             OnImpulse?.Invoke(direction, strength01);
         }
 

@@ -67,8 +67,6 @@ namespace MeyveKavanozu.Data
 
         [Header("Geri bildirim")]
         public float cameraShakeAmount = 0.12f;
-        public int vibrationMs = 25;
-        public float vibrationMinInterval = 0.12f;
 
         [Header("Kapak")]
         [Tooltip("Kapak tavanının kavanoz ağzından yüksekliği.")]

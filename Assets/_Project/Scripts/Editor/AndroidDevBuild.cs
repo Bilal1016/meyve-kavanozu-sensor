@@ -15,7 +15,12 @@ namespace MeyveKavanozu.EditorTools
         [MenuItem("Tools/Build/Android Dev APK")]
         public static void BuildMenu() => Build();
 
-        public static string Build()
+        // Artımlı build, önceki Gradle projesinin manifest'ini yeniden kullanabilir
+        // (ör. kaldırılan bir izin APK'da kalır). Manifest/izin değişince temiz build alın.
+        [MenuItem("Tools/Build/Android Dev APK (Clean)")]
+        public static void BuildCleanMenu() => Build(clean: true);
+
+        public static string Build(bool clean = false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
             EditorUserBuildSettings.buildAppBundle = false; // APK (adb install için)
@@ -26,7 +31,7 @@ namespace MeyveKavanozu.EditorTools
                 locationPathName = OutputPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development
+                options = BuildOptions.Development | (clean ? BuildOptions.CleanBuildCache : BuildOptions.None)
             };
 
             var report = BuildPipeline.BuildPlayer(options);

@@ -6,7 +6,6 @@ namespace MeyveKavanozu.Core
     public static class SaveData
     {
         const string BestScoreKey = "best_score";
-        const string VibrationKey = "vibration";
         const string ShakeSensitivityKey = "shake_sensitivity";
         const string DevShakeSettingsKey = "dev_shake_settings"; // yalnızca development build
 
@@ -16,14 +15,7 @@ namespace MeyveKavanozu.Core
             set => PlayerPrefs.SetInt(BestScoreKey, value);
         }
 
-        // Ayarlar ekranı Faz 4'te; değerler şimdiden burada.
-        public static bool VibrationEnabled
-        {
-            get => PlayerPrefs.GetInt(VibrationKey, 1) == 1;
-            set => PlayerPrefs.SetInt(VibrationKey, value ? 1 : 0);
-        }
-
-        // Oyuncunun sallama hassasiyeti (1 = varsayılan; büyüdükçe daha hafif sallama yeter).
+        // Ayarlar ekranı Faz 4'te. Oyuncunun sallama hassasiyeti (1 = varsayılan; büyüdükçe daha hafif sallama yeter).
         public static float ShakeSensitivity
         {
             get => PlayerPrefs.GetFloat(ShakeSensitivityKey, 1f);

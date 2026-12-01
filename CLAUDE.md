@@ -37,7 +37,7 @@ Yarıçaplar seviyeyle büyür; karpuz kavanoz genişliğinin yaklaşık %45'i. 
 
 ### Görev sistemi (sağ sütun)
 - Aynı anda 3 aktif görev kartı. Görev türleri:
-  - `MergeLevel` — "2 ananas birleştir" (belirli seviyede N birleştirme)
+  - `MergeLevel` — "2 kez ananas birleştir" (belirli seviyede N birleştirme)
   - `CreateFruit` — "Bir kavun oluştur"
   - `Combo` — "1,5 sn içinde 3 birleştirme yap"
   - `ReachScore` — "500 puana ulaş"
@@ -46,21 +46,23 @@ Yarıçaplar seviyeyle büyür; karpuz kavanoz genişliğinin yaklaşık %45'i. 
 - Tanımlar `QuestDefinition` ScriptableObject. İlerleme oyun olaylarını (`OnMerge`, `OnDrop`, `OnScoreChanged`) dinleyerek güncellenir.
 
 ### Sallama modu (ana özellik)
-Oyuncunun hakkı varken SALLA butonuna basmasıyla başlar, `GameConfig.shakeDuration` (varsayılan 5 sn) sürer.
+Oyuncunun hakkı varken SALLA butonuna basmasıyla başlar, `GameConfig.shake.duration` (varsayılan 5 sn) sürer. Tüm sallama/sensör ayarları `GameConfig.shake` (`ShakeSettings`) içinde; çalışma anında `SensorHub.Settings` kopyası kullanılır.
 
 - **Eğim → yerçekimi:** `GravitySensor` okunur (yoksa alçak geçiren filtreden geçirilmiş `Accelerometer`). Ekran düzlemindeki (x, y) bileşeni normalize edilip `Physics2D.gravity` yönü yapılır; büyüklük normal yerçekimiyle aynı kalır. Yön yumuşatılarak (Lerp) değişir. Telefon masada düz yatıyorsa (|(x,y)| < 0.3 g) önceki yön korunur.
-- **Sarsma → itki:** `LinearAccelerationSensor` okunur (yoksa yüksek geçiren filtreden geçirilmiş `Accelerometer`). Büyüklük eşiği aşınca tüm meyvelere sarsma yönünde impuls + küçük rastgele bileşen uygulanır. İki itki arası 0.15 sn. Eşik, ayarlardaki hassasiyetle değişir.
+- **Sarsma → itki:** `LinearAccelerationSensor` okunur (yoksa yüksek geçiren filtreden geçirilmiş `Accelerometer`). Büyüklük eşiği (1.2 g) aşınca tüm meyvelere impuls + küçük rastgele bileşen uygulanır. Yön varsayılan olarak **eylemsizlik**: telefonun ivmesinin tersi (`invertImpulse` ile çevrilebilir; Android'de varsayılan iyi bulundu). İki itki arası 0.15 sn. Eşik, ayarlardaki hassasiyetle değişir.
+- **Sensör yaşam döngüsü:** sensörler hak > 0 iken önceden açılır (filtreler ısınsın), hak 0'a düşünce ve uygulama arka plana geçince kapanır (`SensorHub`).
+- **Elde tutulan meyve** (henüz bırakılmamış, `simulated=false`) sallamadan etkilenmez; havada düşen meyve normal simüle edilir.
 - **Jiroskop (isteğe bağlı):** açısal hıza göre meyvelere hafif tork. Ana mekanik ivmeölçer tabanlıdır.
 - Mod sürerken:
   - meyve bırakma kapalı, oyun sonu kontrolü durur;
   - kavanozun üstünde **kapak collider'ı** açılır (meyveler dışarı uçamaz);
   - meyve hızına üst sınır konur (duvarlardan geçmesin);
-  - ekran kenarında renkli vinyet + geri sayım halkası, hafif kamera sarsıntısı, titreşim.
+  - ekran kenarında renkli vinyet + geri sayım halkası, hafif kamera sarsıntısı. (Titreşim tasarımdan çıkarıldı — Faz 2 kararı.)
 - Bitiş: yerçekimi 0.5 sn içinde normale döner, kapak kalkar, 1.5 sn tolerans sonra oyun sonu kontrolü yeniden başlar.
 - Birleştirme kuralları sallama sırasında da aynen çalışır. Aynı çiftin iki kez birleşmesini InstanceID karşılaştırmasıyla önle.
 - **Editor'da test:** `ISensorProvider` arayüzü + iki uygulama:
   - `DeviceSensorProvider` — gerçek sensörler;
-  - `SimulatedSensorProvider` — ok tuşları/WASD = eğim, Space = sarsma.
+  - `SimulatedSensorProvider` — ok tuşları/WASD = eğim, Space = sarsma, Q/E = jiroskop, F = masada düz.
   Editor'da otomatik olarak simülasyon kullanılır; böylece telefonsuz Play mode'da test edilebilir.
 - Input System'de sensörler varsayılan olarak KAPALIDIR: `InputSystem.EnableDevice(...)` ile aç, `.current == null` durumunu ele al. Sensör yoksa yedek: ekranda hızlı kaydırma (swipe) hareketi sarsma itkisi üretir.
 
@@ -82,7 +84,7 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
    - Sol ~%72: kavanoz.
    - Sağ ~%25 sütun: üstte "Sıradaki" balonu; ortada 3 görev kartı (ikon + kısa metin + ilerleme çubuğu); altta yuvarlak SALLA butonu (3 noktalı hak göstergesi; hak varken parlar ve nabız atar).
 4. **Duraklatma:** arka plan karartılır/bulanıklaşır, panel zıplayarak gelir: Devam, Yeniden Başla, Ayarlar, Ana Menü. `Time.timeScale = 0`; UI animasyonları unscaled time kullanır.
-5. **Ayarlar:** müzik, efekt sesi, titreşim, eğim hassasiyeti, "telefonu düz tut → kalibre et", **Lisanslar / Katkıda Bulunanlar** bölümü (içeriği `CREDITS.md`'den gelir; MIT lisans metinleri dahil, kaydırılabilir metin).
+5. **Ayarlar:** müzik, efekt sesi, eğim hassasiyeti (`SaveData.ShakeSensitivity`), "telefonu düz tut → kalibre et", **Lisanslar / Katkıda Bulunanlar** bölümü (içeriği `CREDITS.md`'den gelir; MIT lisans metinleri dahil, kaydırılabilir metin).
 6. **Oyun sonu:** skor sayarak gelir, yeni rekorda konfeti, ulaşılan en büyük meyve, Tekrar Oyna / Ana Menü.
 7. **İlk sallama öğreticisi:** ilk hak kazanıldığında kısa animasyonlu ipucu ("Telefonu eğ ve salla!").
 
@@ -98,7 +100,11 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - Nesne havuzu: meyveler ve parçacıklar.
 - Fizik: Rigidbody2D Interpolate; küçük meyvelerde Continuous collision; kavanoz duvarları kalın BoxCollider2D; PhysicsMaterial2D (hafif sürtünme, az zıplama).
 - **Sahne ve prefab kurulumu Editor betikleriyle** yapılır (`Tools > Build ...` menüleri). `.unity` / `.prefab` YAML dosyaları elle düzenlenmez; sahneler her zaman yeniden üretilebilir olmalı.
-- Testler (EditMode, `Assets/_Project/Tests/EditMode`, asmdef `MeyveKavanozu.Tests.EditMode`): birleştirme kuralları, skor hesabı, görev ilerlemesi, sensör filtresi matematiği. Oyun kuralları Unity'siz saf C# sınıflarda tutulur (`Scripts/Gameplay/Rules`) ki test edilebilsin.
+- Testler (EditMode, `Assets/_Project/Tests/EditMode`, asmdef `MeyveKavanozu.Tests.EditMode`): birleştirme kuralları, skor hesabı, görev ilerlemesi, sensör filtresi matematiği. Oyun kuralları Unity bileşeni olmayan saf C# sınıflarda tutulur ki test edilebilsin: `Scripts/Gameplay/Rules` (birleşme, skor, oyun sonu, sallama hakkı), `Scripts/Quests/Rules` (görev üretimi/ilerlemesi/metinleri), `Scripts/Sensors/Math` (filtreler, eğim→yerçekimi, sarsma/swipe algılama).
+- `Physics2D.gravity` globaldir: değiştiren kod (`ShakeController`) başlangıç değerini saklar ve `OnDisable`'da geri yükler.
+- LitMotion ile bir nesneye bağlanan her animasyon `.AddTo(gameObject)` ile sahibine bağlanır (sahne yeniden yüklenince yok edilmiş nesneye yazmasın).
+- **Debug paneli** (`SensorDebugPanel`, IMGUI): yalnızca `DEVELOPMENT_BUILD || UNITY_EDITOR`; Game sahnesinde kendini oluşturur. Kapladığı alan `DevOverlay` ile oyun girdisinden düşülür. Kaydedilen ayarlar yalnızca dev build'de PlayerPrefs'ten yüklenir.
+- `Tools > Build > Android Dev APK` → `Builds/Android/MeyveKavanozu-dev.apk` (development, şimdilik yalnızca Game sahnesi). Kurulum Unity SDK'sındaki `adb` ile. Not: test telefonu (vivo) uygulama loglarını logcat'e düşürmüyor; dev build debuggable olduğundan PlayerPrefs `adb shell run-as <paket> cat shared_prefs/<paket>.v2.playerprefs.xml` ile okunabilir.
 - Meyve görünümü tek yerden: `FruitView.Resolve` (sprite varsa onu, yoksa geçici renkli daire + numara). Faz 3'te yalnızca `FruitDefinition.sprite` doldurulur.
 - `Tools > Build > Game Scene` Game sahnesini, `Fruit.prefab`'ı, geçici sprite'ları ve (yoksa) veri asset'lerini üretir; mevcut `GameConfig` / meyve asset'lerinin üzerine yazmaz.
 
@@ -117,8 +123,8 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 ## Yol haritası
 - [x] **Faz 0 – Kurulum:** Unity CLI + Pipeline paketi, `unity status` doğrulaması, git + Unity .gitignore, klasör yapısı, Input System aktif, Portrait kilidi, Android hedefi, tween kütüphanesi, TextMeshPro, `CREDITS.md`, `docs/DEVLOG.md`, boş sahneler.
 - [x] **Faz 1 – Çekirdek oynanış:** kavanoz, nişan + bırakma, birleştirme, skor, sıradaki meyve, oyun sonu; düz renkli geçici görseller; EditMode testleri.
-- [ ] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
+- [x] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
 - [ ] **Faz 3 – Görsel üretim hattı:** meyve üreteci betiği, kavanoz, arka plan, parçacıklar, birleşme efektleri.
 - [ ] **Faz 4 – Arayüz:** ana menü, HUD, duraklatma, ayarlar, oyun sonu, sahne geçişleri, safe area, sallama öğreticisi.
-- [ ] **Faz 5 – Ses ve cila:** müzik/SFX, titreşim, performans (60 FPS), nesne havuzu, son rötuşlar.
-- [ ] **Faz 6 – Cihaz testi:** Android build, farklı cihazlarda sensör ayarı, hata düzeltme, GEQ anketi için test sürümü. Mağazaya ilk yüklemeden önce kalıcı paket adı (Android) ve Bundle ID (iOS) belirlenecek.
+- [ ] **Faz 5 – Ses ve cila:** müzik/SFX, performans (60 FPS), nesne havuzu, son rötuşlar.
+- [ ] **Faz 6 – Cihaz testi:** Android build, farklı cihazlarda sensör ayarı (iOS eksen işaretleri doğrulanacak), hata düzeltme, GEQ anketi için test sürümü. Mağazaya ilk yüklemeden önce kalıcı paket adı (Android) ve Bundle ID (iOS) belirlenecek.
