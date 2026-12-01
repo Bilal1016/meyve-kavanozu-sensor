@@ -79,6 +79,9 @@ namespace MeyveKavanozu.Data
         [Tooltip("Tamamlanan kartın yerine yenisinin gelmesinden önceki süre (animasyon).")]
         public float questReplaceDelay = 0.9f;
 
+        [Header("Sallama modu ve sensörler")]
+        public ShakeSettings shake = new ShakeSettings();
+
         // Kavanoz sınırları (iç yüzeyler).
         public float JarInnerLeft => jarCenterX - jarInnerWidth * 0.5f;
         public float JarInnerRight => jarCenterX + jarInnerWidth * 0.5f;

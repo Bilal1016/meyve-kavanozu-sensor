@@ -4,6 +4,7 @@ using MeyveKavanozu.Core;
 using MeyveKavanozu.Data;
 using MeyveKavanozu.Gameplay;
 using MeyveKavanozu.Quests;
+using MeyveKavanozu.Sensors;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -107,6 +108,9 @@ namespace MeyveKavanozu.EditorTools
             Set(quests, "dropper", dropper);
             Set(quests, "mergeSystem", merges);
             Set(quests, "score", score);
+
+            var sensors = new GameObject("SensorHub").AddComponent<SensorHub>();
+            Set(sensors, "config", config);
 
             GameUIBuilder.Build(game, score, dropper, quests, chain, circle, square);
 
