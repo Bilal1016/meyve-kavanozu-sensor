@@ -19,8 +19,10 @@ namespace MeyveKavanozu.Gameplay
 
         void Update()
         {
-            if (game.State != GameState.Playing)
+            // Sallama sırasında ve bitişinden sonraki toleransta kontrol yok; sayaçlar sıfırdan başlar.
+            if (game.State != GameState.Playing || Time.time < game.OverflowResumeTime)
             {
+                tracker.Reset();
                 jar.SetDanger(0f);
                 return;
             }

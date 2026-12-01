@@ -112,7 +112,18 @@ namespace MeyveKavanozu.EditorTools
             var sensors = new GameObject("SensorHub").AddComponent<SensorHub>();
             Set(sensors, "config", config);
 
-            GameUIBuilder.Build(game, score, dropper, quests, chain, circle, square);
+            var camShake = camGo.AddComponent<CameraShake>();
+            var shake = new GameObject("ShakeController").AddComponent<ShakeController>();
+            Set(shake, "game", game);
+            Set(shake, "quests", quests);
+            Set(shake, "sensors", sensors);
+            Set(shake, "factory", factory);
+            Set(shake, "jar", jar);
+            Set(shake, "cameraShake", camShake);
+
+            var vignette = EnsurePlaceholderSprite("Vignette", 256, VignetteAlpha);
+
+            GameUIBuilder.Build(game, score, dropper, quests, shake, chain, circle, square, vignette);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");
@@ -244,6 +255,14 @@ namespace MeyveKavanozu.EditorTools
             float c = size * 0.5f;
             float d = Mathf.Sqrt((x + 0.5f - c) * (x + 0.5f - c) + (y + 0.5f - c) * (y + 0.5f - c));
             return Mathf.Clamp01(c - 1f - d + 0.5f); // kenarda 1 px yumuşatma
+        }
+
+        // Kenarlarda yoğun, ortası şeffaf yumuşak çerçeve (süper elips mesafesi).
+        static float VignetteAlpha(int x, int y, int size)
+        {
+            float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
+            float d = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 4f) + Mathf.Pow(Mathf.Abs(v), 4f), 0.25f);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.78f, 1f, d));
         }
 
         // Sprite 1 dünya birimi boyutunda olur (PPU = piksel boyutu), pivot merkezde.

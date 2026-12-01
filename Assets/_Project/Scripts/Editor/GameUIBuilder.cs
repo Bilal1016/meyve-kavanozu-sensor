@@ -22,7 +22,7 @@ namespace MeyveKavanozu.EditorTools
         static readonly Color NewBestOrange = new Color(1f, 0.55f, 0.1f);
 
         public static void Build(GameManager game, ScoreManager score, FruitDropper dropper, QuestManager quests,
-            FruitChain chain, Sprite circle, Sprite square)
+            ShakeController shake, FruitChain chain, Sprite circle, Sprite square, Sprite vignetteSprite)
         {
             var roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
@@ -40,6 +40,16 @@ namespace MeyveKavanozu.EditorTools
 
             var es = new GameObject("EventSystem", typeof(EventSystem));
             es.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+
+            // ---- Sallama vinyeti (HUD'un arkasında, oyunun önünde) ----
+            var vigRt = Rect("ShakeVignette", canvasRt);
+            Stretch(vigRt);
+            var vigImg = vigRt.gameObject.AddComponent<Image>();
+            vigImg.sprite = vignetteSprite;
+            vigImg.raycastTarget = false;
+            var vignette = vigRt.gameObject.AddComponent<ShakeVignette>();
+            Set(vignette, "shake", shake);
+            Set(vignette, "image", vigImg);
 
             // ---- HUD ----
             var hudRt = Rect("HUD", canvasRt);
@@ -83,7 +93,7 @@ namespace MeyveKavanozu.EditorTools
             colRt.offsetMin = new Vector2(6f, 0f);
             colRt.offsetMax = new Vector2(-14f, 0f);
 
-            var shakeButton = BuildShakeButton(colRt, quests, circle);
+            var shakeButton = BuildShakeButton(colRt, quests, shake, circle);
 
             var cards = new QuestCardView[3];
             for (int i = 0; i < cards.Length; i++)
@@ -232,7 +242,7 @@ namespace MeyveKavanozu.EditorTools
 
         // ---------- SALLA butonu ----------
 
-        static ShakeButtonView BuildShakeButton(RectTransform parent, QuestManager quests, Sprite circle)
+        static ShakeButtonView BuildShakeButton(RectTransform parent, QuestManager quests, ShakeController shake, Sprite circle)
         {
             var rt = Rect("ShakeButton", parent);
             Place(rt, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(250f, 310f));
@@ -277,6 +287,7 @@ namespace MeyveKavanozu.EditorTools
             }
 
             Set(view, "quests", quests);
+            Set(view, "shake", shake);
             Set(view, "button", btn);
             Set(view, "face", face);
             SetArray(view, "dots", dots);

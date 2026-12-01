@@ -1,6 +1,6 @@
-using System;
 using LitMotion;
 using LitMotion.Extensions;
+using MeyveKavanozu.Gameplay;
 using MeyveKavanozu.Quests;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +12,7 @@ namespace MeyveKavanozu.UI
     public class ShakeButtonView : MonoBehaviour
     {
         [SerializeField] QuestManager quests;
+        [SerializeField] ShakeController shake;
         [SerializeField] Button button;
         [SerializeField] Image face;
         [SerializeField] Image[] dots;
@@ -27,19 +28,37 @@ namespace MeyveKavanozu.UI
         int charges;
         bool shaking;
 
-        public event Action OnPressed;
         public RectTransform RewardTarget => pulseTarget;
 
         void Awake()
         {
-            button.onClick.AddListener(() => OnPressed?.Invoke());
+            button.onClick.AddListener(() => shake.TryStart());
             countdownRing.fillAmount = 0f;
         }
 
-        void OnEnable() => quests.OnChargesChanged += SetCharges;
-        void OnDisable() => quests.OnChargesChanged -= SetCharges;
+        void OnEnable()
+        {
+            quests.OnChargesChanged += SetCharges;
+            shake.OnShakeStarted += HandleStarted;
+            shake.OnShakeEnded += HandleEnded;
+        }
+
+        void OnDisable()
+        {
+            quests.OnChargesChanged -= SetCharges;
+            shake.OnShakeStarted -= HandleStarted;
+            shake.OnShakeEnded -= HandleEnded;
+        }
 
         void Start() => SetCharges(quests.Charges.Count);
+
+        void Update()
+        {
+            if (shaking) SetCountdown(shake.Remaining01);
+        }
+
+        void HandleStarted() => SetShaking(true);
+        void HandleEnded() => SetShaking(false);
 
         void SetCharges(int count)
         {
@@ -47,7 +66,7 @@ namespace MeyveKavanozu.UI
             Refresh();
         }
 
-        public void SetShaking(bool on)
+        void SetShaking(bool on)
         {
             shaking = on;
             if (!on) countdownRing.fillAmount = 0f;
@@ -55,7 +74,7 @@ namespace MeyveKavanozu.UI
         }
 
         // 1 → 0: kalan süre oranı.
-        public void SetCountdown(float remaining01) => countdownRing.fillAmount = Mathf.Clamp01(remaining01);
+        void SetCountdown(float remaining01) => countdownRing.fillAmount = Mathf.Clamp01(remaining01);
 
         // Ödül yıldızı ulaşınca.
         public void PlayReceive()

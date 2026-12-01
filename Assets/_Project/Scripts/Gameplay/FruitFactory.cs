@@ -37,7 +37,8 @@ namespace MeyveKavanozu.Gameplay
                 },
                 actionOnGet: f => f.gameObject.SetActive(true),
                 actionOnRelease: f => f.gameObject.SetActive(false),
-                actionOnDestroy: f => Destroy(f.gameObject),
+                // Play mode / sahne kapanırken Unity havuzu temizler; meyve o anda zaten yok edilmiş olabilir.
+                actionOnDestroy: f => { if (f != null) Destroy(f.gameObject); },
                 collectionCheck: false, defaultCapacity: 32, maxSize: 128);
         }
 

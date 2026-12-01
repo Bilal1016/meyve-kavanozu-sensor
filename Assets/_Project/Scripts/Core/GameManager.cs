@@ -5,13 +5,31 @@ using UnityEngine.SceneManagement;
 
 namespace MeyveKavanozu.Core
 {
-    // Oyun durum makinesi. Faz 1'de Playing ↔ GameOver; Paused/ShakeMode Faz 2 ve 4'te eklenecek.
+    // Oyun durum makinesi: Playing ↔ ShakeMode, Playing → GameOver. (Paused Faz 4'te.)
     public class GameManager : MonoBehaviour
     {
         [SerializeField] FruitFactory factory;
 
         public GameState State { get; private set; } = GameState.Menu;
         public event Action<GameState> OnStateChanged;
+
+        // Sallama bittikten sonra oyun sonu kontrolü bu zamana kadar bekler (tolerans).
+        public float OverflowResumeTime { get; private set; } = float.NegativeInfinity;
+
+        // Sallama modu yalnızca oynarken başlar: bırakma ve oyun sonu kontrolü durur.
+        public bool TryEnterShakeMode()
+        {
+            if (State != GameState.Playing) return false;
+            SetState(GameState.ShakeMode);
+            return true;
+        }
+
+        public void ExitShakeMode(float overflowGrace)
+        {
+            if (State != GameState.ShakeMode) return;
+            OverflowResumeTime = Time.time + overflowGrace;
+            SetState(GameState.Playing);
+        }
 
         void Start()
         {

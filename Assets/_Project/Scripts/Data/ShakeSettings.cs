@@ -30,9 +30,8 @@ namespace MeyveKavanozu.Data
         public float gravitySmoothSpeed = 8f;
 
         [Header("Sarsma → itki")]
-        [Tooltip("Lineer ivme eşiği (g). Etkin eşik = eşik / hassasiyet.")]
+        [Tooltip("Lineer ivme eşiği (g). Etkin eşik = eşik / oyuncu hassasiyeti (ayarlar, SaveData).")]
         public float shakeThreshold = 1.2f;
-        public float sensitivity = 1f;
         public float impulseCooldown = 0.15f;
         [Tooltip("Eşikte / tam güçte meyvelere verilen hız değişimi (birim/sn).")]
         public float impulseMinDeltaV = 3f;
