@@ -98,7 +98,9 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - Nesne havuzu: meyveler ve parçacıklar.
 - Fizik: Rigidbody2D Interpolate; küçük meyvelerde Continuous collision; kavanoz duvarları kalın BoxCollider2D; PhysicsMaterial2D (hafif sürtünme, az zıplama).
 - **Sahne ve prefab kurulumu Editor betikleriyle** yapılır (`Tools > Build ...` menüleri). `.unity` / `.prefab` YAML dosyaları elle düzenlenmez; sahneler her zaman yeniden üretilebilir olmalı.
-- Testler (EditMode): birleştirme kuralları, skor hesabı, görev ilerlemesi, sensör filtresi matematiği.
+- Testler (EditMode, `Assets/_Project/Tests/EditMode`, asmdef `MeyveKavanozu.Tests.EditMode`): birleştirme kuralları, skor hesabı, görev ilerlemesi, sensör filtresi matematiği. Oyun kuralları Unity'siz saf C# sınıflarda tutulur (`Scripts/Gameplay/Rules`) ki test edilebilsin.
+- Meyve görünümü tek yerden: `FruitView.Resolve` (sprite varsa onu, yoksa geçici renkli daire + numara). Faz 3'te yalnızca `FruitDefinition.sprite` doldurulur.
+- `Tools > Build > Game Scene` Game sahnesini, `Fruit.prefab`'ı, geçici sprite'ları ve (yoksa) veri asset'lerini üretir; mevcut `GameConfig` / meyve asset'lerinin üzerine yazmaz.
 
 ## Claude Code çalışma kuralları
 1. Her fazı **plan modunda** başlat: önce planı göster, onayımı bekle.
@@ -114,7 +116,7 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 
 ## Yol haritası
 - [x] **Faz 0 – Kurulum:** Unity CLI + Pipeline paketi, `unity status` doğrulaması, git + Unity .gitignore, klasör yapısı, Input System aktif, Portrait kilidi, Android hedefi, tween kütüphanesi, TextMeshPro, `CREDITS.md`, `docs/DEVLOG.md`, boş sahneler.
-- [ ] **Faz 1 – Çekirdek oynanış:** kavanoz, nişan + bırakma, birleştirme, skor, sıradaki meyve, oyun sonu; düz renkli geçici görseller; EditMode testleri.
+- [x] **Faz 1 – Çekirdek oynanış:** kavanoz, nişan + bırakma, birleştirme, skor, sıradaki meyve, oyun sonu; düz renkli geçici görseller; EditMode testleri.
 - [ ] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
 - [ ] **Faz 3 – Görsel üretim hattı:** meyve üreteci betiği, kavanoz, arka plan, parçacıklar, birleşme efektleri.
 - [ ] **Faz 4 – Arayüz:** ana menü, HUD, duraklatma, ayarlar, oyun sonu, sahne geçişleri, safe area, sallama öğreticisi.

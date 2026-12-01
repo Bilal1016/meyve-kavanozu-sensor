@@ -40,3 +40,47 @@ Bitirme raporu bu dosyadan yazılacak. Her faz sonunda: ne yapıldı, hangi kara
 - Silmeden önce referanslar arandı; yalnızca `TMP Settings.asset` içindeki varsayılan sprite asset alanı (`m_defaultSpriteAsset`) EmojiOne'ı gösteriyordu. Bu alan Editor üzerinden (SerializedObject ile) boşaltıldı, YAML elle düzenlenmedi.
 - Doğrulama: derleme 0 hata / 0 uyarı; üç sahne açılınca Console'da uyarı yok; projede EmojiOne GUID'ine kalan referans yok. `<sprite=0>` etiketli bir TMP test metni uyarısız işlendi. Türkçe karakterler (ğ ş ı İ ç ö ü) LiberationSans'ta bulundu.
 - Not: oyunda ikon gerekirse kendi ürettiğimiz sprite asset'i kullanılacak (Faz 3/4).
+
+---
+
+## Faz 1 – Çekirdek oynanış (1 Aralık 2026)
+
+### Yapılanlar
+- **Veri (ScriptableObject):** `FruitDefinition` (seviye, Türkçe ad, geçici renk, sprite), `FruitChain` (11 meyve, sıra = seviye), `GameConfig` (tüm ayarlanabilir sayılar: yarıçaplar, kavanoz ölçüleri, bekleme süresi, oyun sonu süreleri, puan çarpanı, karpuz bonusu, fizik değerleri, animasyon süreleri). Asset'ler `Data/` altında.
+- **Saf C# kurallar (`Gameplay/Rules`):** `MergeRules`, `ScoreRules`, `MergeGuard`, `FruitQueue`, `OverflowTracker`. Unity'ye bağımlı değiller → EditMode testleriyle doğrudan sınanabiliyor.
+- **EditMode testleri (28 test, hepsi geçti):** birleştirme kuralı, üçgensel puan, çift birleşme engeli (aynı çift iki yönden, A-B-C aynı anda temas), sıradaki meyve kuyruğu, 2 sn oyun sonu kuralı + 1 sn muafiyet.
+- **Kavanoz:** `GameConfig`'ten kurulan kalın duvarlar ve taban (BoxCollider2D), yarı saydam iç alan, kırmızı çizgi; tehlikede çizgi yanıp söner.
+- **Kamera uydurma (`CameraFitter`):** görünür genişlik her ekranda 10.8 birim; 9:16'da ortho 9.6, 20:9'da 12. Sol %72 kavanoz, sağ ~%25 sütun Faz 2 görevlerine boş.
+- **Nişan ve bırakma (`FruitDropper`):** `Pointer.current` ile dokunmatik ve fare aynı kodla. Basış kavanoz bölgesinde başlarsa nişan alınır, x değeri `[iç sol + r, iç sağ − r]` aralığına sıkıştırılır (meyve duvar dışına bırakılamaz). Bırakınca 0.5 sn bekleme. Kesikli nişan çizgisi (`AimLine`) raycast ile yığının üstüne kadar iner.
+- **Birleştirme (`MergeSystem`):** aynı seviye çarpışınca ortada bir üst seviye; hız ikisinin ortalaması; LitMotion ile 0.6→1 `OutBack` büyüme. İki karpuz → ikisi de yok olur + 100 bonus.
+- **Skor:** oluşan seviye n için T(n) = n(n+1)/2 (çilek 1 … karpuz 55). En iyi skor PlayerPrefs'te (`SaveData` — anahtarlar tek yerde), oyun sonunda ve uygulama arka plana atılınca kaydediliyor.
+- **Oyun sonu:** meyvenin üst kenarı çizgiyi 2 sn kesintisiz geçerse (yeni bırakılan 1 sn muaf) meyveler donar, panel gelir (skor, en iyi skor, "Yeni rekor!", "Tekrar oyna").
+- **Geçici görseller:** betikle çizilen beyaz daire/kare PNG'ler (`Art/Placeholder`), meyve rengine boyanır + seviye numarası. **Değiştirme tek yerden:** `FruitView.Resolve` — Faz 3'te meyve asset'lerine sprite atanınca numara kendiliğinden kalkar.
+- **Sahne kurucusu:** `Tools > Build > Game Scene` veri asset'lerini (yoksa), geçici sprite'ları, `Fruit.prefab`'ı ve tüm sahneyi (sistemler + UI + EventSystem) sıfırdan üretip referansları bağlıyor.
+- Olaylar Faz 2 görevleri için hazır: `FruitDropper.OnDrop`, `MergeSystem.OnMerge`, `ScoreManager.OnScoreChanged`.
+
+### Teknik kararlar
+- **Çift birleşme engeli iki katmanlı:** (1) bir çarpışmayı iki meyve de görür, yalnızca InstanceID'si küçük olan bildirir; (2) `MergeGuard` aynı fizik adımında bir meyveyi tek birleşmeye rezerve eder. İstekler çarpışma geri çağrısında toplanıp bir sonraki `FixedUpdate`'te işleniyor (fizik geri çağrısı içinde nesne yok etmekten kaçınmak için).
+- **Collider = görsel:** collider yarıçapı 0.5, transform ölçeği = çap. Böylece görsel çember ile collider birebir örtüşüyor ve büyüme animasyonu collider'ı da büyütüyor.
+- **Kütle otomatik (`useAutoMass`):** büyük meyve daha ağır → doğal yığılma.
+- **Fizik materyalleri çalışma anında `GameConfig`'ten üretiliyor:** ayar değişince asset güncellemeye gerek yok.
+- **Nesne havuzu şimdiden (`UnityEngine.Pool.ObjectPool`):** birleşmeler sürekli oluştur/yok et yaptığı için. Havuzdan dönen nesne aynı InstanceID'yi taşıdığından `MergeGuard` her adımda temizleniyor (testle de doğrulandı).
+- **Yeniden başlat = sahneyi yeniden yükle:** en sade ve hatasız sıfırlama.
+- **Kesikli çizgi sprite dizisiyle:** ek materyal/shader gerektirmiyor.
+- **Testler `Assets/_Project/Tests/EditMode`** (ayrı asmdef, yalnızca Editor).
+
+### Doğrulama (Play mode, CLI ile)
+- Fare girdisi Input System'e sahte olay basılarak sınandı: sürükle → bırak çalışıyor; duvarın dışına sürükleyince meyve tam sınırda kalıyor (−4.80 + r 0.62 = −4.18); sağ sütuna dokunmak meyve bırakmıyor.
+- Üç kiraz aynı anda temas → tek birleşme (1 çilek + 1 kiraz kaldı, +1 puan). İki karpuz → ikisi de yok oldu, +100.
+- Çizginin üstünde tutulan meyveyle oyun **2.03 sn** sonra bitti; "Tekrar oyna" skoru sıfırlayıp oyunu yeniden başlattı.
+- Ekran görüntüleri: `docs/screenshots/faz1/` (1080x1920 ve 1080x2400).
+
+### Sorunlar ve çözümleri
+- **Kamera config referansı sahnede boş kaydedildi:** `EditorSceneManager.NewScene(Single)` kullanılmayan asset'leri bellekten atıyor; sahneden önce yüklenen `GameConfig` referansı geçersiz kalıyordu (kavanoz doğrudan atandığı için sorun görünmüyordu, `SerializedObject` ile bağlanan kamera boş kalıyordu). Çözüm: önce sahne oluşturuluyor, asset'ler sonra yükleniyor.
+- **Ekran dışı yakalamada kamera oranı:** farklı çözünürlükte yakalamada `CameraFitter` uygulanmıyordu. Render kancası yerine yakalamadan önce oran açıkça ayarlanıyor; Play mode görüntüleri için Game view çözünürlüğü (1080x1920 / 1080x2400) Editor iç API'siyle ayarlandı.
+- **Test kurgusu hatası:** oyun sonunu sınamak için aynı seviyeleri üst üste koyunca zincirleme birleşip kavanoz boşaldı; meyve kinematik yapılarak çizgi üstünde sabitlendi.
+- Testlerde Editor'deki en iyi skor kaydı kirlendi; test sonunda `best_score` anahtarı silindi.
+
+### Sonraki faza notlar
+- 20:9 ekranlarda kavanozun altında ve HUD ile kavanoz arasında boşluk kalıyor (`extraHeightTopShare` ile ayarlanabilir); nihai düzen Faz 4'te.
+- Meyve hızına üst sınır ve kapak collider'ı Faz 2'de (sallama modu).
