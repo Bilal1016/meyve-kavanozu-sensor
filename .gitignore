@@ -151,4 +151,4 @@ Tools/ArtGen/out/
 .claude/settings.local.json
 
 # Geliştirme ekran görüntüleri (seçilenler docs/screenshots'a kopyalanır)
-Screenshots/
+/Screenshots/
