@@ -35,5 +35,8 @@ Bitirme raporu bu dosyadan yazılacak. Her faz sonunda: ne yapıldı, hangi kara
 - Kurulum: git adresi + `#v2.0.2` etiketiyle sabitlendi (sürüm kendiliğinden değişmez). `MeyveKavanozu.Runtime` asmdef'ine `LitMotion` ve `LitMotion.Extensions` referansları eklendi; derleme 0 hata, 0 uyarı.
 - MIT lisans metni `CREDITS.md`'nin "Lisans metinleri" bölümüne kopyalandı (Ayarlar > Lisanslar ekranı buradan beslenecek).
 
-### Açık konu
-- TMP Essential Resources ile gelen **EmojiOne** sprite'larının lisansı belirsiz; oyunda kullanılmayacak, mağaza sürümünden önce kaldırılacak.
+### EmojiOne sprite'ları kaldırıldı
+- TMP Essential Resources ile gelen **EmojiOne** sprite'larının lisansı belirsizdi (dosya yalnızca firmanın sitesine yönlendiriyordu). Mağaza hedefiyle çelişebileceği için onayla silindi: `EmojiOne.png/.json`, atıf dosyası ve `EmojiOne.asset` sprite asset'i, ayrıca boş kalan `Sprites/` ve `Resources/Sprite Assets/` klasörleri.
+- Silmeden önce referanslar arandı; yalnızca `TMP Settings.asset` içindeki varsayılan sprite asset alanı (`m_defaultSpriteAsset`) EmojiOne'ı gösteriyordu. Bu alan Editor üzerinden (SerializedObject ile) boşaltıldı, YAML elle düzenlenmedi.
+- Doğrulama: derleme 0 hata / 0 uyarı; üç sahne açılınca Console'da uyarı yok; projede EmojiOne GUID'ine kalan referans yok. `<sprite=0>` etiketli bir TMP test metni uyarısız işlendi. Türkçe karakterler (ğ ş ı İ ç ö ü) LiberationSans'ta bulundu.
+- Not: oyunda ikon gerekirse kendi ürettiğimiz sprite asset'i kullanılacak (Faz 3/4).

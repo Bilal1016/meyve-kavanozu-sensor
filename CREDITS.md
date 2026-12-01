@@ -22,7 +22,7 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 
 | Ad | Kaynak | Lisans | Not |
 |----|--------|--------|-----|
-| EmojiOne örnek sprite'ları (TMP Essential Resources ile geldi) | https://www.emojione.com/ | **Belirsiz** (dosya yalnızca sitedeki koşullara yönlendiriyor) | **Oyunda KULLANILMAYACAK.** Mağaza sürümünden önce kaldırılmalı veya TMP ayarlarından devre dışı bırakılmalı. |
+| — | | | |
 
 ## Sesler ve müzik
 
