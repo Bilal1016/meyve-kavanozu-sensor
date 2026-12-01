@@ -26,8 +26,8 @@ namespace MeyveKavanozu.Gameplay
             detector.Cooldown = s.impulseCooldown;
 
             var pointer = Pointer.current;
-            bool pressed = IsActive && pointer != null && pointer.press.isPressed;
             Vector2 pos = pointer != null ? pointer.position.ReadValue() : Vector2.zero;
+            bool pressed = IsActive && pointer != null && pointer.press.isPressed && !Core.DevOverlay.Contains(pos);
 
             if (detector.Update(pressed, pos, Screen.height, Time.time, Time.deltaTime, out var dir, out var strength))
                 shake.ApplyImpulse(dir, strength);

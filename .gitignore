@@ -155,3 +155,4 @@ Tools/ArtGen/out/
 
 # Claude Code test/yardımcı betikleri (Editor CLI ile çalıştırılır)
 /AgentScripts/
+/Builds/

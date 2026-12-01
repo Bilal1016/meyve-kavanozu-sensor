@@ -72,7 +72,7 @@ namespace MeyveKavanozu.Gameplay
             if (pointer == null) return;
 
             Vector2 screen = pointer.position.ReadValue();
-            if (pointer.press.wasPressedThisFrame && IsInPlayArea(screen) && !IsOverUI())
+            if (pointer.press.wasPressedThisFrame && IsInPlayArea(screen) && !IsOverUI() && !DevOverlay.Contains(screen))
                 aiming = true;
 
             if (!aiming) return;
