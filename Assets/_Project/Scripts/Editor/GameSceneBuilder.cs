@@ -120,6 +120,9 @@ namespace MeyveKavanozu.EditorTools
             Set(shake, "factory", factory);
             Set(shake, "jar", jar);
             Set(shake, "cameraShake", camShake);
+            var swipe = shake.gameObject.AddComponent<SwipeShakeInput>();
+            Set(swipe, "shake", shake);
+            Set(swipe, "sensors", sensors);
 
             var vignette = EnsurePlaceholderSprite("Vignette", 256, VignetteAlpha);
 
