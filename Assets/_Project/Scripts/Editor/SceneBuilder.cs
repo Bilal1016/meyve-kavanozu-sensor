@@ -23,7 +23,10 @@ namespace MeyveKavanozu.EditorTools
             // Not: diyalog açmaz (CLI'dan da çağrılabilsin); açık sahnedeki kaydedilmemiş değişiklikler atılır.
             ProjectSetup.CreateFolders();
             foreach (var name in SceneNames)
-                BuildScene(name);
+            {
+                if (name == "Game") GameSceneBuilder.BuildGameScene(); // Game sahnesinin tam kurulumu
+                else BuildScene(name);
+            }
 
             EditorBuildSettings.scenes = SceneNames
                 .Select(n => new EditorBuildSettingsScene($"{SceneFolder}/{n}.unity", true))
@@ -46,7 +49,7 @@ namespace MeyveKavanozu.EditorTools
             EditorSceneManager.SaveScene(scene, $"{SceneFolder}/{sceneName}.unity");
         }
 
-        static void CreateCamera()
+        internal static GameObject CreateCamera()
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             go.transform.position = new Vector3(0f, 0f, -10f);
@@ -59,9 +62,10 @@ namespace MeyveKavanozu.EditorTools
 
             go.AddComponent<UniversalAdditionalCameraData>();
             go.AddComponent<AudioListener>();
+            return go;
         }
 
-        static void CreateGlobalLight()
+        internal static void CreateGlobalLight()
         {
             var go = new GameObject("Global Light 2D");
             var light = go.AddComponent<Light2D>();

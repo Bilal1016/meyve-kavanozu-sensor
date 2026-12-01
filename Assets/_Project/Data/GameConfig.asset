@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 530783a0d9cd45e4ebce257e421c52d7, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Data.GameConfig
+  targetWorldWidth: 10.8
+  minOrthographicSize: 9.6
+  extraHeightTopShare: 0.5
+  playAreaWidthShare: 0.72
+  jarCenterX: -1.5
+  jarInnerWidth: 6.6
+  jarInnerHeight: 12
+  jarRimY: 6
+  wallThickness: 0.4
+  gameOverLineBelowRim: 0.3
+  aimHeightAboveRim: 1
+  dropCooldown: 0.5
+  maxSpawnLevel: 4
+  dashLength: 0.22
+  dashGap: 0.16
+  dashWidth: 0.05
+  fruitRadii:
+  - 0.26
+  - 0.34
+  - 0.43
+  - 0.52
+  - 0.62
+  - 0.74
+  - 0.86
+  - 0.98
+  - 1.12
+  - 1.3
+  - 1.48
+  fruitGravityScale: 2
+  fruitDensity: 1
+  fruitFriction: 0.2
+  fruitBounciness: 0.05
+  fruitLinearDamping: 0.05
+  fruitAngularDamping: 0.3
+  continuousCollisionMaxLevel: 3
+  wallFriction: 0.2
+  mergeGrowDuration: 0.2
+  mergeStartScale: 0.6
+  spawnGrowDuration: 0.15
+  scoreMultiplier: 1
+  watermelonBonus: 100
+  gameOverDelay: 2
+  newFruitGraceTime: 1
+  dangerBlinkRate: 4

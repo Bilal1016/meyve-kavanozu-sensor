@@ -149,3 +149,6 @@ __pycache__/
 Tools/ArtGen/out/
 # Claude Code yerel ayarları
 .claude/settings.local.json
+
+# Geliştirme ekran görüntüleri (seçilenler docs/screenshots'a kopyalanır)
+Screenshots/
