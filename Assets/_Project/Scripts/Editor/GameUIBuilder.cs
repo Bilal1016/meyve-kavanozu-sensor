@@ -1,6 +1,7 @@
 using MeyveKavanozu.Core;
 using MeyveKavanozu.Data;
 using MeyveKavanozu.Gameplay;
+using MeyveKavanozu.Quests;
 using MeyveKavanozu.UI;
 using TMPro;
 using UnityEditor;
@@ -20,7 +21,8 @@ namespace MeyveKavanozu.EditorTools
         static readonly Color ButtonGreen = new Color(0.3f, 0.75f, 0.42f);
         static readonly Color NewBestOrange = new Color(1f, 0.55f, 0.1f);
 
-        public static void Build(GameManager game, ScoreManager score, FruitDropper dropper, FruitChain chain, Sprite circle)
+        public static void Build(GameManager game, ScoreManager score, FruitDropper dropper, QuestManager quests,
+            FruitChain chain, Sprite circle, Sprite square)
         {
             var roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
@@ -74,6 +76,26 @@ namespace MeyveKavanozu.EditorTools
             Set(hud, "bestText", bestText);
             Set(hud, "nextIcon", icon);
 
+            // ---- Sağ sütun: görev kartları + SALLA butonu ----
+            var colRt = Rect("RightColumn", hudRt);
+            colRt.anchorMin = new Vector2(0.725f, 0f);
+            colRt.anchorMax = Vector2.one;
+            colRt.offsetMin = new Vector2(6f, 0f);
+            colRt.offsetMax = new Vector2(-14f, 0f);
+
+            var shakeButton = BuildShakeButton(colRt, quests, circle);
+
+            var cards = new QuestCardView[3];
+            for (int i = 0; i < cards.Length; i++)
+                cards[i] = BuildQuestCard(colRt, i, circle, square, roundSprite);
+
+            var questPanel = colRt.gameObject.AddComponent<QuestPanelView>();
+            Set(questPanel, "quests", quests);
+            Set(questPanel, "chain", chain);
+            SetArray(questPanel, "cards", cards);
+            Set(questPanel, "shakeButton", shakeButton);
+            Set(questPanel, "rewardSprite", circle);
+
             // ---- Oyun sonu paneli ----
             var goRt = Rect("GameOver", canvasRt);
             Stretch(goRt);
@@ -121,6 +143,146 @@ namespace MeyveKavanozu.EditorTools
             Set(goPanel, "bestText", goBest);
             Set(goPanel, "newBestLabel", newBest.gameObject);
             Set(goPanel, "restartButton", btn);
+        }
+
+        // ---------- Görev kartı ----------
+
+        static readonly Color CardColor = new Color(1f, 0.97f, 0.9f, 0.95f);
+        static readonly Color BarBack = new Color(0.36f, 0.22f, 0.12f, 0.2f);
+        static readonly Color BarFill = new Color(0.3f, 0.75f, 0.42f);
+
+        static QuestCardView BuildQuestCard(RectTransform parent, int index, Sprite circle, Sprite square, Sprite round)
+        {
+            const float top = 520f, height = 215f, gap = 18f;
+            var rt = Rect($"QuestCard{index}", parent);
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -(top + index * (height + gap)));
+            rt.sizeDelta = new Vector2(0f, height);
+            var view = rt.gameObject.AddComponent<QuestCardView>();
+
+            var content = Rect("Content", rt);
+            Stretch(content);
+            var bg = content.gameObject.AddComponent<Image>();
+            bg.sprite = round;
+            bg.type = Image.Type.Sliced;
+            bg.pixelsPerUnitMultiplier = 0.35f;
+            bg.color = CardColor;
+            bg.raycastTarget = false;
+
+            var title = Text(content, "Title", "Görev", 34, TextDark, FontStyles.Bold);
+            title.rectTransform.anchorMin = Vector2.zero;
+            title.rectTransform.anchorMax = Vector2.one;
+            title.rectTransform.offsetMin = new Vector2(14f, 68f);
+            title.rectTransform.offsetMax = new Vector2(-14f, -10f);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 20f;
+            title.fontSizeMax = 36f;
+            title.textWrappingMode = TextWrappingModes.Normal;
+
+            // Alt satır: meyve ikonu + ilerleme çubuğu.
+            var iconRt = Rect("Icon", content);
+            Place(iconRt, Vector2.zero, new Vector2(10f, 10f), new Vector2(56f, 56f));
+            var iconImg = iconRt.gameObject.AddComponent<Image>();
+            iconImg.sprite = circle;
+            iconImg.raycastTarget = false;
+            var iconLabel = Text(iconRt, "Level", "0", 30, Color.white, FontStyles.Bold);
+            Stretch(iconLabel.rectTransform);
+            var icon = iconRt.gameObject.AddComponent<FruitIconView>();
+            Set(icon, "image", iconImg);
+            Set(icon, "label", iconLabel);
+            Set(icon, "placeholderSprite", circle);
+
+            var barRt = Rect("Bar", content);
+            barRt.anchorMin = Vector2.zero;
+            barRt.anchorMax = new Vector2(1f, 0f);
+            barRt.pivot = new Vector2(0.5f, 0f);
+            barRt.offsetMin = new Vector2(74f, 18f);
+            barRt.offsetMax = new Vector2(-12f, 58f);
+            var barBg = barRt.gameObject.AddComponent<Image>();
+            barBg.sprite = square;
+            barBg.color = BarBack;
+            barBg.raycastTarget = false;
+
+            var fillRt = Rect("Fill", barRt);
+            Stretch(fillRt);
+            var fill = fillRt.gameObject.AddComponent<Image>();
+            fill.sprite = square;
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.fillAmount = 0f;
+            fill.color = BarFill;
+            fill.raycastTarget = false;
+
+            var progress = Text(barRt, "Progress", "0/0", 26, Color.white, FontStyles.Bold);
+            Stretch(progress.rectTransform);
+            progress.outlineWidth = 0.2f;
+            progress.outlineColor = new Color32(60, 40, 20, 255);
+
+            Set(view, "content", content);
+            Set(view, "background", bg);
+            Set(view, "icon", icon);
+            Set(view, "title", title);
+            Set(view, "progressFill", fill);
+            Set(view, "progressLabel", progress);
+            return view;
+        }
+
+        // ---------- SALLA butonu ----------
+
+        static ShakeButtonView BuildShakeButton(RectTransform parent, QuestManager quests, Sprite circle)
+        {
+            var rt = Rect("ShakeButton", parent);
+            Place(rt, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(250f, 310f));
+            var view = rt.gameObject.AddComponent<ShakeButtonView>();
+
+            var pulse = Rect("Pulse", rt);
+            Place(pulse, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(250f, 250f));
+
+            var ringRt = Rect("CountdownRing", pulse);
+            Stretch(ringRt);
+            var ring = ringRt.gameObject.AddComponent<Image>();
+            ring.sprite = circle;
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = false;
+            ring.color = new Color(1f, 0.85f, 0.3f);
+            ring.raycastTarget = false;
+
+            var faceRt = Rect("Face", pulse);
+            Place(faceRt, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210f, 210f));
+            var face = faceRt.gameObject.AddComponent<Image>();
+            face.sprite = circle;
+            var btn = faceRt.gameObject.AddComponent<Button>();
+            btn.targetGraphic = face;
+            var colors = btn.colors;
+            colors.disabledColor = Color.white; // renk ShakeButtonView'dan gelir
+            btn.colors = colors;
+            var label = Text(faceRt, "Text", "SALLA", 52, Color.white, FontStyles.Bold);
+            Stretch(label.rectTransform);
+            label.outlineWidth = 0.15f;
+            label.outlineColor = new Color32(120, 40, 30, 255);
+
+            var dots = new Image[3];
+            for (int i = 0; i < dots.Length; i++)
+            {
+                var d = Rect($"Dot{i}", rt);
+                Place(d, new Vector2(0.5f, 0f), new Vector2((i - 1) * 52f, 8f), new Vector2(38f, 38f));
+                dots[i] = d.gameObject.AddComponent<Image>();
+                dots[i].sprite = circle;
+                dots[i].raycastTarget = false;
+            }
+
+            Set(view, "quests", quests);
+            Set(view, "button", btn);
+            Set(view, "face", face);
+            SetArray(view, "dots", dots);
+            Set(view, "countdownRing", ring);
+            Set(view, "pulseTarget", pulse);
+            return view;
         }
 
         // ---------- Yardımcılar ----------

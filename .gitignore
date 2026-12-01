@@ -152,3 +152,6 @@ Tools/ArtGen/out/
 
 # Geliştirme ekran görüntüleri (seçilenler docs/screenshots'a kopyalanır)
 /Screenshots/
+
+# Claude Code test/yardımcı betikleri (Editor CLI ile çalıştırılır)
+/AgentScripts/

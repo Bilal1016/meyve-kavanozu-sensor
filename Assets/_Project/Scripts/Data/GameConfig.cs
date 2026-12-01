@@ -70,6 +70,15 @@ namespace MeyveKavanozu.Data
         [Tooltip("Uyarı yanıp sönme hızı (Hz).")]
         public float dangerBlinkRate = 4f;
 
+        [Header("Görevler ve sallama hakkı")]
+        public int activeQuestCount = 3;
+        [Tooltip("Bu kadar görev tamamlanınca zorluk bir kademe artar.")]
+        public int questsPerTier = 3;
+        public int maxShakeCharges = 3;
+        public int startShakeCharges = 0;
+        [Tooltip("Tamamlanan kartın yerine yenisinin gelmesinden önceki süre (animasyon).")]
+        public float questReplaceDelay = 0.9f;
+
         // Kavanoz sınırları (iç yüzeyler).
         public float JarInnerLeft => jarCenterX - jarInnerWidth * 0.5f;
         public float JarInnerRight => jarCenterX + jarInnerWidth * 0.5f;

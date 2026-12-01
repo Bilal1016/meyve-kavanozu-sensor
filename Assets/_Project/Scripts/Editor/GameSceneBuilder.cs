@@ -3,6 +3,7 @@ using System.IO;
 using MeyveKavanozu.Core;
 using MeyveKavanozu.Data;
 using MeyveKavanozu.Gameplay;
+using MeyveKavanozu.Quests;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -22,6 +23,7 @@ namespace MeyveKavanozu.EditorTools
         const string ConfigPath = DataFolder + "/GameConfig.asset";
         const string ChainPath = DataFolder + "/FruitChain.asset";
         const string ScenePath = ProjectRoot + "/Scenes/Game.unity";
+        const string QuestFolder = DataFolder + "/Quests";
 
         // Meyve zinciri (CLAUDE.md tablosu). Renkler geçici görseller içindir.
         static readonly (string file, string display, string hex)[] FruitTable =
@@ -54,6 +56,7 @@ namespace MeyveKavanozu.EditorTools
             var square = EnsurePlaceholderSprite("Square", 16, (x, y, s) => 1f);
             var config = EnsureConfig();
             var chain = EnsureChain();
+            var questDefs = EnsureQuests();
             AssetDatabase.SaveAssets();
 
             var camGo = SceneBuilder.CreateCamera();
@@ -97,7 +100,15 @@ namespace MeyveKavanozu.EditorTools
             Set(dropper, "aimLine", aim);
             Set(dropper, "cam", camGo.GetComponent<Camera>());
 
-            GameUIBuilder.Build(game, score, dropper, chain, circle);
+            var quests = new GameObject("QuestManager").AddComponent<QuestManager>();
+            Set(quests, "config", config);
+            SetArray(quests, "definitions", questDefs);
+            Set(quests, "game", game);
+            Set(quests, "dropper", dropper);
+            Set(quests, "mergeSystem", merges);
+            Set(quests, "score", score);
+
+            GameUIBuilder.Build(game, score, dropper, quests, chain, circle, square);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");
@@ -141,6 +152,42 @@ namespace MeyveKavanozu.EditorTools
             chain.EditorSetFruits(defs);
             EditorUtility.SetDirty(chain);
             return chain;
+        }
+
+        // Varsayılan görev şablonları; asset varsa elle yapılan ayarların üzerine yazılmaz.
+        static readonly (string file, QuestTemplate t)[] QuestTable =
+        {
+            ("Quest_MergeSmall", new QuestTemplate { Type = QuestType.MergeLevel, MinTier = 0,
+                BaseLevel = 0, LevelPerTier = 0.5f, MaxLevel = 4, BaseCount = 3, CountPerTier = 0.5f, MaxCount = 6 }),
+            ("Quest_MergeLevel", new QuestTemplate { Type = QuestType.MergeLevel, MinTier = 0,
+                BaseLevel = 2, LevelPerTier = 0.75f, MaxLevel = 7, BaseCount = 2, CountPerTier = 0.34f, MaxCount = 4 }),
+            ("Quest_CreateFruit", new QuestTemplate { Type = QuestType.CreateFruit, MinTier = 0,
+                BaseLevel = 5, LevelPerTier = 0.5f, MaxLevel = 9, BaseCount = 1, MaxCount = 1 }),
+            ("Quest_Combo", new QuestTemplate { Type = QuestType.Combo, MinTier = 1,
+                BaseCount = 3, CountPerTier = 0.34f, MaxCount = 5, ComboWindow = 1.5f }),
+            ("Quest_ReachScore", new QuestTemplate { Type = QuestType.ReachScore, MinTier = 0,
+                BaseCount = 150, CountPerTier = 100f, MaxCount = 1500, ScoreRounding = 50 }),
+            ("Quest_DropCount", new QuestTemplate { Type = QuestType.DropCount, MinTier = 0,
+                BaseCount = 15, CountPerTier = 5f, MaxCount = 40 }),
+        };
+
+        static QuestDefinition[] EnsureQuests()
+        {
+            EnsureFolder(QuestFolder);
+            var defs = new QuestDefinition[QuestTable.Length];
+            for (int i = 0; i < QuestTable.Length; i++)
+            {
+                var path = $"{QuestFolder}/{QuestTable[i].file}.asset";
+                var def = AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
+                if (def == null)
+                {
+                    def = ScriptableObject.CreateInstance<QuestDefinition>();
+                    def.EditorSetup(QuestTable[i].t);
+                    AssetDatabase.CreateAsset(def, path);
+                }
+                defs[i] = def;
+            }
+            return defs;
         }
 
         // ---------- Meyve prefab'ı (her seferinde yeniden üretilir) ----------
@@ -247,6 +294,18 @@ namespace MeyveKavanozu.EditorTools
             var prop = so.FindProperty(field);
             if (prop == null) throw new ArgumentException($"{target.GetType().Name}.{field} bulunamadı");
             prop.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // [SerializeField] dizi alanına referansları bağlar.
+        internal static void SetArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field);
+            if (prop == null || !prop.isArray) throw new ArgumentException($"{target.GetType().Name}.{field} dizi değil");
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
