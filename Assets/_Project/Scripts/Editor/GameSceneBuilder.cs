@@ -22,24 +22,25 @@ namespace MeyveKavanozu.EditorTools
         const string FruitFolder = DataFolder + "/Fruits";
         const string PlaceholderFolder = ProjectRoot + "/Art/Placeholder";
         const string ConfigPath = DataFolder + "/GameConfig.asset";
-        const string ChainPath = DataFolder + "/FruitChain.asset";
+        public const string ChainPath = DataFolder + "/FruitChain.asset";
         const string ScenePath = ProjectRoot + "/Scenes/Game.unity";
         const string QuestFolder = DataFolder + "/Quests";
 
-        // Meyve zinciri (CLAUDE.md tablosu). Renkler geçici görseller içindir.
-        static readonly (string file, string display, string hex)[] FruitTable =
+        // Meyve zinciri (CLAUDE.md tablosu): dosya adı (asset + Art/Fruits/<dosya>.png), görünen ad,
+        // meyve suyu rengi (birleşme parçacıkları; görsel yoksa geçici daire rengi).
+        internal static readonly (string file, string display, string hex)[] FruitTable =
         {
             ("Kiraz", "Kiraz", "#D7263D"),
-            ("Cilek", "Çilek", "#FF5C7A"),
+            ("Cilek", "Çilek", "#FF4D6A"),
             ("Uzum", "Üzüm", "#8E44AD"),
-            ("Mandalina", "Mandalina", "#FFB347"),
-            ("Portakal", "Portakal", "#FF7B00"),
-            ("Elma", "Elma", "#7BC950"),
-            ("Armut", "Armut", "#D4E157"),
-            ("Seftali", "Şeftali", "#FFA07A"),
+            ("Portakal", "Portakal", "#FF8A1A"),
+            ("Elma", "Elma", "#8FCB4F"),
+            ("Armut", "Armut", "#D6D85A"),
+            ("Seftali", "Şeftali", "#FFA582"),
+            ("HindistanCevizi", "Hindistan cevizi", "#FFF6E6"),
             ("Ananas", "Ananas", "#F9D423"),
-            ("Kavun", "Kavun", "#E9DFA0"),
-            ("Karpuz", "Karpuz", "#2E9E4F"),
+            ("Kavun", "Kavun", "#F2D86A"),
+            ("Karpuz", "Karpuz", "#FF4F64"),
         };
 
         [MenuItem("Tools/Build/Game Scene")]
@@ -57,6 +58,7 @@ namespace MeyveKavanozu.EditorTools
             var square = EnsurePlaceholderSprite("Square", 16, (x, y, s) => 1f);
             var config = EnsureConfig();
             var chain = EnsureChain();
+            FruitArtInstaller.Install(chain);
             var questDefs = EnsureQuests();
             AssetDatabase.SaveAssets();
 
@@ -215,7 +217,10 @@ namespace MeyveKavanozu.EditorTools
         static Fruit BuildFruitPrefab(Sprite circle)
         {
             var go = new GameObject("Fruit");
-            var sr = go.AddComponent<SpriteRenderer>();
+            // Görsel ayrı alt nesnede: squash & stretch ve görsel ölçeği collider'ı etkilemez.
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
             sr.sprite = circle;
             var rb = go.AddComponent<Rigidbody2D>();
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;

@@ -24,11 +24,11 @@ Bu dosya Claude Code için proje kılavuzudur. Her oturumun başında oku. Bir k
 | 0  | Kiraz     | rastgele düşebilir           |
 | 1  | Çilek     | rastgele düşebilir           |
 | 2  | Üzüm      | rastgele düşebilir           |
-| 3  | Mandalina | rastgele düşebilir           |
-| 4  | Portakal  | rastgele düşebilen en büyük  |
-| 5  | Elma      |                              |
-| 6  | Armut     |                              |
-| 7  | Şeftali   |                              |
+| 3  | Portakal  | rastgele düşebilir           |
+| 4  | Elma      | rastgele düşebilen en büyük  |
+| 5  | Armut     |                              |
+| 6  | Şeftali   |                              |
+| 7  | Hindistan cevizi |                       |
 | 8  | Ananas    |                              |
 | 9  | Kavun     |                              |
 | 10 | Karpuz    | son seviye                   |
@@ -69,7 +69,7 @@ Oyuncunun hakkı varken SALLA butonuna basmasıyla başlar, `GameConfig.shake.du
 ## Görsel stil ve arayüz
 Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casual mobil oyun. **Hiçbir oyunun görseli, adı veya logosu kopyalanmaz.** "Suika" ve "Candy Crush" adları oyunun içinde ve mağaza sayfasında geçmez.
 
-- **Meyveler:** kendi Python betiğimizle (`Tools/ArtGen/`) üretilen orijinal görseller. Radyal gradyan gövde, ince koyu dış çizgi, üstte parlak yansıma, alt kenarda rim light, yaprak/sap, isteğe bağlı sevimli yüz (göz + allık). 4 kat büyük çizip küçült (pürüzsüz kenar). 512 px PNG, şeffaf arka plan, tutarlı palet. Pivot merkezde; görselin çemberi collider ile birebir örtüşür (kenar boşluğu yok).
+- **Meyveler:** proje sahibinin kendi kawaii meyve seti (`Art/Fruits/`, 512 px PNG; düz dolgu, tek gölge tonu, koyu kahverengi kontur, ifadeli yüzler). Tam daire değiller; **gövde konturu collider çemberine oturur** (`FruitDefinition.bodyRadius`, `Tools > Build > Fruit Art` görselden ölçer), sap/yaprak dışarı taşabilir. (Faz 3'te ArtGen ile üretilen meyveler yerine bu set seçildi.)
 - **Kavanoz:** cam efekti (yarı saydam, kenar parlaması), altta gölge. **Arka plan:** yumuşak gradyan + bulanık bokeh daireleri, hafif paralaks.
 - **UI kiti:** Kenney UI Pack (CC0) veya kendi ürettiğimiz 9-slice yuvarlak butonlar. Butonlarda gradyan + alt gölge; basınca küçülüp zıplar.
 - **Font:** OFL lisanslı, Türkçe karakterleri (ğ ş ı İ ç ö ü) destekleyen tombul yuvarlak bir font (aday: Fredoka, Baloo 2 — Türkçe karakterleri mutlaka kontrol et). TextMeshPro ile kalın dış çizgi + gölge.

@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7e2376287993c5498ae19e90a8da5f6, type: 3}
-  m_Name: Fruit_07_Seftali
+  m_Name: Fruit_05_Armut
   m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Data.FruitDefinition
-  level: 7
-  displayName: "\u015Eeftali"
-  color: {r: 1, g: 0.627451, b: 0.47843137, a: 1}
-  sprite: {fileID: 0}
+  level: 5
+  displayName: Armut
+  color: {r: 0.8392157, g: 0.84705883, b: 0.3529412, a: 1}
+  sprite: {fileID: 21300000, guid: 1709c676891095e4ba297fb86260e5a4, type: 3}
+  bodyRadius: 0.33496094

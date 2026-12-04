@@ -15,4 +15,5 @@ MonoBehaviour:
   level: 8
   displayName: Ananas
   color: {r: 0.9764706, g: 0.83137256, b: 0.13725491, a: 1}
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: 8faf19a26fc25e1459c1d4db8132d3fb, type: 3}
+  bodyRadius: 0.37597656

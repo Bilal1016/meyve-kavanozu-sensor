@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Data.FruitDefinition
   level: 10
   displayName: Karpuz
-  color: {r: 0.18039216, g: 0.61960787, b: 0.30980393, a: 1}
-  sprite: {fileID: 0}
+  color: {r: 1, g: 0.30980393, b: 0.39215687, a: 1}
+  sprite: {fileID: 21300000, guid: 99e74e3de13844a47a89e741605ecd9f, type: 3}
+  bodyRadius: 0.38085938

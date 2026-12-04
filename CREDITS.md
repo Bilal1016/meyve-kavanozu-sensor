@@ -22,7 +22,7 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 
 | Ad | Kaynak | Lisans | Not |
 |----|--------|--------|-----|
-| — | | | |
+| Meyve görselleri (11 adet, `Art/Fruits/`) | Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) | Proje sahibine ait, telifsiz | Kawaii set; 512 px PNG. Faz 3'te eklendi. |
 
 ## Sesler ve müzik
 

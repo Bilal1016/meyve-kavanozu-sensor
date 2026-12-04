@@ -6,24 +6,38 @@ namespace MeyveKavanozu.Gameplay
 {
     // Meyve görünümü — görselin TEK değiştirildiği yer.
     // FruitDefinition'da sprite varsa o kullanılır; yoksa geçici renkli daire + seviye numarası.
-    // Faz 3'te yalnızca meyve asset'lerine sprite atanacak, kod değişmeyecek.
+    // SpriteRenderer "Visual" alt nesnesindedir: ölçek ve squash & stretch yalnızca görsele uygulanır,
+    // kök nesnenin ölçeği (= collider) etkilenmez.
     public class FruitView : MonoBehaviour
     {
         [SerializeField] SpriteRenderer body;
         [SerializeField] TextMeshPro label;
         [SerializeField] Sprite placeholderSprite;
 
+        float baseScale = 1f;
+
+        public Transform Visual => body.transform;
+
         public void Apply(FruitDefinition def)
         {
             Resolve(def, placeholderSprite, out var sprite, out var color, out var showLabel, out var labelColor);
             body.sprite = sprite;
             body.color = color;
+            // Gerçek görselde gövde konturu collider çemberine oturtulur; sap/yaprak dışarı taşar.
+            baseScale = def.Sprite != null ? def.SpriteScale : 1f;
+            SetSquash(Vector2.one);
             label.gameObject.SetActive(showLabel);
             if (showLabel)
             {
                 label.text = def.Level.ToString();
                 label.color = labelColor;
             }
+        }
+
+        // Squash & stretch: (1,1) = normal. Collider'ı değiştirmez.
+        public void SetSquash(Vector2 s)
+        {
+            body.transform.localScale = new Vector3(baseScale * s.x, baseScale * s.y, 1f);
         }
 
         // Dünya (SpriteRenderer) ve UI (Image) görünümlerinin ortak kuralı.

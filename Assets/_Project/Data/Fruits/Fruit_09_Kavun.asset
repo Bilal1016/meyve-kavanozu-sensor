@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Data.FruitDefinition
   level: 9
   displayName: Kavun
-  color: {r: 0.9137255, g: 0.8745098, b: 0.627451, a: 1}
-  sprite: {fileID: 0}
+  color: {r: 0.9490196, g: 0.84705883, b: 0.41568628, a: 1}
+  sprite: {fileID: 21300000, guid: 1813fe501874d9e45a04f8aedb3647a1, type: 3}
+  bodyRadius: 0.38085938

@@ -12,7 +12,7 @@ namespace MeyveKavanozu.Tests
         public void MergeLevel_CountsOnlyTargetSourceLevel()
         {
             var q = new QuestInstance(QuestType.MergeLevel, 8, 2);
-            Assert.IsFalse(q.HandleMerge(7, 8, 0f)); // iki şeftali → ananas: sayılmaz
+            Assert.IsFalse(q.HandleMerge(7, 8, 0f)); // iki hindistan cevizi → ananas: sayılmaz
             Assert.IsTrue(q.HandleMerge(8, 9, 1f));  // iki ananas → kavun
             Assert.IsFalse(q.IsComplete);
             q.HandleMerge(8, 9, 2f);

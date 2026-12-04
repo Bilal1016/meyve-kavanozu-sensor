@@ -18,6 +18,9 @@ namespace MeyveKavanozu.UI
             FruitView.Resolve(def, placeholderSprite, out var sprite, out var color, out var showLabel, out var labelColor);
             image.sprite = sprite;
             image.color = color;
+            // Meyveler sıkı paketlenmiş atlas'ta: dikdörtgen yerine sprite'ın kendi şekli çizilir,
+            // yoksa atlas'taki komşu meyveden şerit sızar.
+            image.useSpriteMesh = true;
             label.gameObject.SetActive(showLabel);
             if (showLabel)
             {

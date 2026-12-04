@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7e2376287993c5498ae19e90a8da5f6, type: 3}
-  m_Name: Fruit_04_Portakal
+  m_Name: Fruit_04_Elma
   m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Data.FruitDefinition
   level: 4
-  displayName: Portakal
-  color: {r: 1, g: 0.48235294, b: 0, a: 1}
-  sprite: {fileID: 0}
+  displayName: Elma
+  color: {r: 0.56078434, g: 0.79607844, b: 0.30980393, a: 1}
+  sprite: {fileID: 21300000, guid: 3b969066fba39de41850a5f5d80e009c, type: 3}
+  bodyRadius: 0.38085938

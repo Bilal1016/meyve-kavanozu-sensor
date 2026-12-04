@@ -58,6 +58,14 @@ namespace MeyveKavanozu.EditorTools
             Debug.Log("[ProjectSetup] Portrait kilidi ve Input System ayarlandı.");
         }
 
+        // SpriteAtlas'ların paketlenmesi için (Faz 3): Edit > Project Settings > Editor > Sprite Packer Mode.
+        public static void EnableSpriteAtlasV2()
+        {
+            if (EditorSettings.spritePackerMode == SpritePackerMode.SpriteAtlasV2) return;
+            EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2;
+            Debug.Log("[ProjectSetup] Sprite Packer Mode = Sprite Atlas V2 (Enabled).");
+        }
+
         [MenuItem("Tools/Build/Switch Target To Android")]
         public static void SwitchToAndroid()
         {
