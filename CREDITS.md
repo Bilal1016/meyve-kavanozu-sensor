@@ -32,6 +32,7 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 |----|--------|--------|-----|
 | Meyve görselleri (11 adet, `Art/Fruits/`) | Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) | Proje sahibine ait, telifsiz | Kawaii set; 512 px PNG. Orijinaller `Tools/ArtGen/source/fruits`. Kiraz, çilek, üzüm, portakal, elmada çizgiler ArtGen ile kalınlaştırıldı; kiraza armudun gözü kondu. |
 | Kavanoz, kapak, kırmızı çizgi, arka plan (`Art/Jar`, `Art/Background`) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 3 |
+| Efekt dokuları (`Art/FX`: damla, leke, yıldız, halka, ışık, konfeti, vinyet, kenar parlaması, hız çizgisi) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 3 |
 
 ## Sesler ve müzik
 

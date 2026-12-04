@@ -145,3 +145,49 @@ Bitirme raporu bu dosyadan yazılacak. Her faz sonunda: ne yapıldı, hangi kara
 - Elde tutulan meyve kapak tavanıyla aynı yükseklikte görünüyor (çarpışma yok, yalnızca görsel çakışma); Faz 3/4 görselinde ele alınacak.
 - Vinyet, kart ve buton görselleri geçici (Faz 3/4). Sallama öğreticisi Faz 4'te.
 - Dev APK şimdilik yalnızca Game sahnesini içeriyor; Boot/MainMenu Faz 4'te dolunca tam sahne listesine geçilecek.
+
+---
+
+## Faz 3 – Görsel üretim hattı (4 Aralık 2026)
+
+### Yapılanlar
+- **Python ortamı:** bilgisayarda Python yoktu (yalnızca Windows Store kısayolu). winget ile kullanıcıya özel Python 3.13.17 (PSF lisansı) kuruldu; `Tools/ArtGen/.venv` sanal ortamına NumPy 2.5.5 (BSD-3) ve Pillow 13.0.0 (MIT-CMU), sürümleri `requirements.txt`'te sabit. Yalnızca geliştirme aracı; oyuna girmez, yine de CREDITS'e yazıldı.
+- **ArtGen (`Tools/ArtGen`):** tek giriş noktası `artgen.py`, tek ayar dosyası `style.toml` (palet + ölçüler). `python artgen.py all` her şeyi ~8 sn'de yeniden üretir. Çizim çekirdeği NumPy ile işaretli mesafe alanları (SDF): şekiller 4 kat büyük çizilip ön-çarpımlı renkle küçültülür (pürüzsüz kenar).
+- **Stil seçimi:** önce kiraz/portakal/karpuz 3 varyantta (A parlak yüzsüz, B sevimli yüzlü, C kalın çizgili) çizildi; oyundaki gerçek piksel boyutları da aynı tabloda gösterildi. B seçildi ve 11 meyve bu stilde üretildi (`docs/screenshots/faz3/stil_karsilastirma.png`, `meyveler.png`).
+- **Meyve seti değişti:** proje sahibi kendi önceki çalışmasındaki kawaii meyve setini önerdi ve bu set seçildi. Zincir sete uyduruldu: **Mandalina çıktı, Hindistan cevizi seviye 7'ye girdi** (kiraz, çilek, üzüm, portakal, elma, armut, şeftali, hindistan cevizi, ananas, kavun, karpuz). Meyve asset'leri silinmeden yeniden adlandırıldı (GUID korundu). Rastgele düşen en büyük meyve artık elma.
+- **Gövde konturu = collider:** set tam daire değil (sap/yaprak taşar, armut ve üzüm daire değil). `Tools > Build > Fruit Art` her görselden gövde yarıçapını ölçer (merkezden ışınlar, üstteki sap/yaprak bölgesi atlanır, medyan). Ölçülen oran: çoğunda genişliğin 0.381'i, üzüm 0.339, armut 0.335. Görsel `Visual` alt nesnesinde `0.5 / bodyRadius` ölçeğiyle çizilir; kontur collider çemberine oturur.
+- **Küçük meyvelerde çizgi kalınlaştırma:** oyunda kiraz 52 px'e küçülünce 512 px'teki ~12 px kontur ~1 piksele iniyordu (üzüm 86 px'te ~3 px). Önce kiraz/çilek baştan çizildi; proje sahibi beğenmedi, orijinal tasarımın korunmasını istedi. Bunun yerine orijinal görsellerdeki çizgiler kademeli kalınlaştırıldı (kiraz +12, çilek +9, üzüm +5, portakal +4.5, elma +3 px) ve kiraza armudun gözü (aynı tasarım, kiraza göre ölçekli) kondu. Orijinaller `Tools/ArtGen/source/fruits`'te değişmeden durur; işlem her seferinde orijinalden yapılır.
+- **Unity'ye aktarma:** `ArtImportPostprocessor` (klasöre göre otomatik ayar: meyvede PPU = genişlik, Tight mesh, sıkıştırmasız kaynak; ArtGen klasörlerinde `slices.json`'dan ppu/9-slice/pivot). 11 meyve tek SpriteAtlas'ta (ASTC 6x6). UI ikonları `useSpriteMesh` ile çizilir.
+- **Kavanoz:** 9-slice cam ön yüz (duvarlar + taban + ağız halkası), meyvelerin önünde soluk cam parlaması, alt gölge; GameConfig ölçülerine gerilir, collider'lar hiç değişmedi. Kırmızı çizgi tam sayıda karolu kesik çizgi. Kapak: görsel collider'lardan ayrıldı; yukarıdan inip zıplayarak gelir (collider'lar anında açılır).
+- **Faz 2 notu çözüldü:** sallamada elde tutulan meyve kapak tavanıyla çakışıyordu; mod başında küçülerek saklanır, bitince geri büyür.
+- **Arka plan:** gradyan + süzülen bokeh daireleri (`BackgroundParallax`); her ekran oranını kaplar, sallamada `Physics2D.gravity` yönüne göre katman derinliğiyle orantılı kayar (ek sensör açmaz).
+- **Birleşme efektleri (`MergeEffects`):** meyve suyu rengiyle damlalar (hız yönünde uzar) + sıçrama lekesi, şok dalgası, parıltı, squash & stretch (yalnızca görsel), uçan "+puan" (beyaz, kahverengi kontur + gölge). Ananas ve üstünde iki kat parçacık, ikinci halka, kamera itkisi; karpuz patlamasında konfeti, parlama, üç halka, büyük "+100", kamera sarsıntısı.
+- **Sallama görselleri:** 9-slice şeker vinyeti (pembe → turuncu → sarı döngü + nabız), itki yönündeki ekran kenarında parlama, kavanoz içinde hız çizgileri, çarpılan duvardan altın parıltı (`ShakeImpulseEffects`).
+- **Testler:** `MergeFxRules` (efekt kademesi ve parçacık sayısı) için 6 yeni EditMode testi; toplam 74, hepsi geçiyor.
+
+### Teknik kararlar
+- **Görseller kodla üretiliyor:** her görsel `style.toml`'dan tekrar üretilebilir; renk değişikliği tek satır. Rapor için "üretim hattı" olarak anlatılabilir; telif riski yok.
+- **Collider görsele değil, görsel collider'a uyar:** fizik kuralları (birleşme, nişan sınırı, oyun sonu) yarıçapa dayandığı için çember collider korundu; daire olmayan meyvelerde ölçülen medyan yarıçap kullanıldı.
+- **Kalınlaştırma filtresi tasarımı korur:** çizgi maskesi (kontur rengine yakın pikseller) Gauss bulanıklığı + dar eşikle genişletilir. Gövde konturu içe doğru büyür (dış sınır, yani collider uyumu değişmez); çemberin dışındaki sap/yaprak konturu dışa doğru büyür (yaprağın içi yenmez); iç çizgiler (göz, ağız) 0.4 oranında az büyür (yüz detayları karışmasın); beyazlar korunur.
+- **Parçacık havuzu:** her efekt türü için kodla kurulan tek bir `ParticleSystem`, yalnızca `Emit()` ile; ParticleSystem parçacıkları sabit bir tamponda tuttuğu için birleşme başına nesne oluşturulmaz. Leke/halka/parlama sprite'ları ve yazılar `ObjectPool`'da.
+- **Atlas için kaynak dokular sıkıştırmasız:** sıkıştırmayı atlas yapar; kaynak da sıkıştırılırsa iki kez kayıplı olur (Unity bu yüzden uyarı veriyordu).
+- **9-slice vinyet:** düz gerilen bir doku 9:16 ve 20:9'da farklı kalınlıkta görünürdü; 9-slice'ta kenar bandı her oranda aynı.
+- **Açık zeminde efekt rengi:** beyaz hız çizgisi ve parıltılar krem zeminde kayboluyordu; sıcak/doygun renkler seçildi.
+
+### Sorunlar ve çözümleri
+- **Yeni C# dosyaları derlenmedi:** Unity dosyaları tanıdı (MonoScript) ama derleme listesine eklemedi; pencereyi öne getirmek de çözmedi. Dosyalar Assets dışına alınıp yenilendi, geri konup yenilenince listeye girdi. Sonraki dosyalarda `CompilationPipeline` kaynak listesi kontrol edildi.
+- **Play mode açık kalmıştı:** bir adımda sahne kurucusu Play mode'da çalıştırıldı ve hata verdi (sahneye zarar gelmedi); ekran görüntüsünde eski oyunun meyveleri vardı. Konsol temizlendiği için hata ilk anda görülmedi. Artık kurucudan önce `playMode: stopped` doğrulanıyor.
+- **Atlas sızıntısı:** UI ikonlarında atlas'taki komşu meyveden şerit görünüyordu (UI Image dikdörtgen çiziyor) → `useSpriteMesh`.
+- **Cam rengi gri çıktı:** yarı saydam cam, kontur rengi üzerine boyanıyordu → kontur yalnızca kenar bandına boyandı.
+- **Kalınlaştırmada yaprak boğuldu / ince kaldı / bulanık hale:** önce yaprak içi kontura boğuldu; sap/yaprak az kalınlaştırılınca ince kaldı; dışa büyütmede gövde üst konturu da sap bölgesine sayılınca bulanık hale oluştu. Sap/yaprak bölgesi "üst sektör + gövde çemberinin dışı" olarak tanımlandı, büyütme eşiği daraltıldı, kenara değen görsele (kiraz) 16 px saydam pay eklendi (Unity gövde oranını yeniden ölçtüğü için boyut değişmedi).
+- **"+puan" konturu görünmedi:** TMP mobil SDF gölgelendiricisinde kontur `OUTLINE_ON` anahtarıyla açılıyor.
+- **Hız çizgileri cam duvarı aşıyordu:** başlangıç noktası hareket sonunda da iç alanda kalacak şekilde seçildi.
+
+### Ekran görüntüleri (`docs/screenshots/faz3/`)
+Stil karşılaştırması, meyve tablosu, küçük meyve denemeleri ve çizgi kalınlaştırma önce/sonra, meyveler oyunda, kavanoz (1080x1920 ve 1080x2400), sallamada kapak, birleşme efektleri (normal, ananas, karpuz), sallama itkisi.
+
+### Sonraki faza notlar
+- Font hâlâ LiberationSans; nihai tombul font (Türkçe karakter kontrolüyle) Faz 4'te.
+- HUD, görev kartları ve SALLA butonu geçici görünümde (Faz 4).
+- Performans: efektler havuzlu, ama 60 FPS ölçümü cihazda Faz 5/6'da yapılacak. Efekt durum nesneleri (LitMotion bağlama durumu) birleşme başına küçük bir ayırma yapıyor; gerekirse havuzlanır.
+- Unity'nin kendiliğinden değiştirdiği ayar dosyaları (URP asset'leri, TMP fallback, `ProjectSettings`, `UnityConnectSettings`) commit'lenmedi; ne yapılacağına karar verilecek.
