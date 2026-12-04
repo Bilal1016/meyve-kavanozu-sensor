@@ -153,9 +153,21 @@ namespace MeyveKavanozu.EditorTools
             Set(fx, "font", TMP_Settings.defaultFontAsset);
             Set(fx, "scoreMaterial", EnsureScoreMaterial(TMP_Settings.defaultFontAsset));
 
-            var vignette = EnsurePlaceholderSprite("Vignette", 256, VignetteAlpha);
+            // Sallama itkisi görselleri (hız çizgileri + duvar parıltısı)
+            var impulseFx = fx.gameObject.AddComponent<ShakeImpulseEffects>();
+            Set(impulseFx, "config", config);
+            Set(impulseFx, "shake", shake);
+            Set(impulseFx, "jar", jar);
+            Set(impulseFx, "swooshSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Swoosh.png"));
+            Set(impulseFx, "sparkleMaterial", EnsureFxMaterial("FxStar", fxDir + "Star.png"));
 
-            GameUIBuilder.Build(game, score, dropper, quests, shake, chain, circle, square, vignette);
+            // Vinyet: ArtGen görseli (yoksa geçici)
+            var vignette = AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Vignette.png")
+                           ?? EnsurePlaceholderSprite("Vignette", 256, VignetteAlpha);
+            var edgeH = AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "EdgeGlowH.png");
+            var edgeV = AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "EdgeGlowV.png");
+
+            GameUIBuilder.Build(game, score, dropper, quests, shake, chain, circle, square, vignette, config, edgeH, edgeV);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");

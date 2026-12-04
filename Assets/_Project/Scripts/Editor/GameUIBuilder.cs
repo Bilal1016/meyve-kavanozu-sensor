@@ -22,7 +22,8 @@ namespace MeyveKavanozu.EditorTools
         static readonly Color NewBestOrange = new Color(1f, 0.55f, 0.1f);
 
         public static void Build(GameManager game, ScoreManager score, FruitDropper dropper, QuestManager quests,
-            ShakeController shake, FruitChain chain, Sprite circle, Sprite square, Sprite vignetteSprite)
+            ShakeController shake, FruitChain chain, Sprite circle, Sprite square, Sprite vignetteSprite,
+            GameConfig config, Sprite edgeH, Sprite edgeV)
         {
             var roundSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
@@ -46,10 +47,22 @@ namespace MeyveKavanozu.EditorTools
             Stretch(vigRt);
             var vigImg = vigRt.gameObject.AddComponent<Image>();
             vigImg.sprite = vignetteSprite;
+            vigImg.type = vignetteSprite != null && vignetteSprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
             vigImg.raycastTarget = false;
             var vignette = vigRt.gameObject.AddComponent<ShakeVignette>();
+            Set(vignette, "config", config);
             Set(vignette, "shake", shake);
             Set(vignette, "image", vigImg);
+            // Yönlü kenar parlamaları (sıra: sol, sağ, alt, üst)
+            const float band = 260f;
+            var edges = new Object[]
+            {
+                EdgeImage(canvasRt, "EdgeLeft", edgeH, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(band, 0), false, false),
+                EdgeImage(canvasRt, "EdgeRight", edgeH, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-band, 0), Vector2.zero, true, false),
+                EdgeImage(canvasRt, "EdgeBottom", edgeV, new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, band), false, true),
+                EdgeImage(canvasRt, "EdgeTop", edgeV, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -band), Vector2.zero, false, false),
+            };
+            SetArray(vignette, "edges", edges);
 
             // ---- HUD ----
             var hudRt = Rect("HUD", canvasRt);
@@ -297,6 +310,23 @@ namespace MeyveKavanozu.EditorTools
         }
 
         // ---------- Yardımcılar ----------
+
+        // Ekran kenarına yapışık, renk animasyonuyla görünen gradyan şerit (yansıtma: ölçek -1, pivot ortada).
+        static Image EdgeImage(RectTransform parent, string name, Sprite sprite, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 offsetMin, Vector2 offsetMax, bool flipX, bool flipY)
+        {
+            var rt = Rect(name, parent);
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = offsetMin;
+            rt.offsetMax = offsetMax;
+            rt.localScale = new Vector3(flipX ? -1 : 1, flipY ? -1 : 1, 1);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            img.color = new Color(1f, 1f, 1f, 0f);
+            return img;
+        }
 
         static RectTransform Rect(string name, Transform parent)
         {

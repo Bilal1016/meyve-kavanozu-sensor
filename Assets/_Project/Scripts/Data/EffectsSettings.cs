@@ -61,5 +61,33 @@ namespace MeyveKavanozu.Data
         public float flashDuration = 0.5f;
         public float celebrationShake = 0.35f;
         public float celebrationFontSize = 9f;
+
+        [Header("Sallama modu: vinyet")]
+        [Tooltip("Vinyet bu renkler arasında döngüyle akar (şeker renkleri).")]
+        public Color[] vignetteColors =
+        {
+            new Color(1f, 0.56f, 0.69f), new Color(1f, 0.69f, 0.4f), new Color(1f, 0.88f, 0.48f)
+        };
+        public float vignetteAlpha = 0.8f;
+        public float vignetteCycle = 1.8f;
+        [Tooltip("Nabız: opaklığın ne kadar dalgalandığı (0..1).")]
+        public float vignettePulse = 0.25f;
+        [Tooltip("İtki anında meyvelerin savrulduğu kenardaki parlama.")]
+        public float edgeFlashAlpha = 1f;
+        public float edgeFlashDuration = 0.35f;
+
+        [Header("Sallama modu: itki efekti")]
+        public int swooshMin = 3;
+        public int swooshMax = 7;
+        public Vector2 swooshLength = new Vector2(1.2f, 2.4f);
+        public float swooshWidth = 0.34f;
+        [Tooltip("Açık zeminde seçilsin diye sıcak şeker rengi.")]
+        public Color swooshColor = new Color(1f, 0.66f, 0.42f);
+        public float swooshTravel = 1.6f;
+        public float swooshDuration = 0.3f;
+        public float swooshAlpha = 0.8f;
+        public int wallSparkles = 10;
+        public Color wallSparkleColor = new Color(1f, 0.8f, 0.25f);
+        public Vector2 wallSparkleSize = new Vector2(0.26f, 0.46f);
     }
 }
