@@ -129,7 +129,7 @@ namespace MeyveKavanozu.UI
             Line($"Jiroskop z: {F(p.AngularVelocityZ)} rad/sn   swipe hızı: {F(swipe != null ? swipe.LastSpeed : 0f)}");
             var pg = Physics2D.gravity;
             Line($"Physics2D.gravity: {F(pg.x)}, {F(pg.y)}  açı {Mathf.Atan2(pg.y, pg.x) * Mathf.Rad2Deg:0}°");
-            Line($"Durum: {game.State}  hak: {quests.Charges.Count}  FPS: {fps:0}");
+            Line($"Durum: {game.State}  hak: {quests.Charges.Count}  FPS: {fps:0} / hedef {Application.targetFrameRate}");
             GUILayout.Space(4f);
             Line("Eksen kontrolü: dik tut → y≈−1. Sağ kenarı aşağı eğ → x>0 (meyveler sağa akar).");
             Line("Ters çıkarsa 'Diğer' sekmesinden Android X/Y çevir.");

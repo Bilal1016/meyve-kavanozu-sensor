@@ -1,4 +1,5 @@
 using System;
+using MeyveKavanozu.Data;
 using MeyveKavanozu.Gameplay;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,6 +9,7 @@ namespace MeyveKavanozu.Core
     // Oyun durum makinesi: Playing ↔ ShakeMode, Playing → GameOver. (Paused Faz 4'te.)
     public class GameManager : MonoBehaviour
     {
+        [SerializeField] GameConfig config;
         [SerializeField] FruitFactory factory;
 
         public GameState State { get; private set; } = GameState.Menu;
@@ -29,6 +31,18 @@ namespace MeyveKavanozu.Core
             if (State != GameState.ShakeMode) return;
             OverflowResumeTime = Time.time + overflowGrace;
             SetState(GameState.Playing);
+        }
+
+        void Awake() => ApplyFrameRate();
+
+        // Android'de Unity varsayılan olarak 30 FPS çalışır. Android ekran yenilemesine her zaman eşitler:
+        // 120 istenir, 60/90 Hz ekranda sistem kendisi sınırlar. (Açılıştaki anlık yenileme hızı okunmaz:
+        // değişken yenilemeli telefonlarda o an 60 Hz modunda olabilir.)
+        void ApplyFrameRate()
+        {
+            if (config == null) return;
+            QualitySettings.vSyncCount = 0; // targetFrameRate'in geçerli olması için (masaüstü/Editor)
+            Application.targetFrameRate = config.maxFrameRate;
         }
 
         void Start()

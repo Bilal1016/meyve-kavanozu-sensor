@@ -7,6 +7,11 @@ namespace MeyveKavanozu.Data
     [CreateAssetMenu(menuName = "Meyve Kavanozu/Game Config", fileName = "GameConfig")]
     public class GameConfig : ScriptableObject
     {
+        [Header("Kare hızı")]
+        [Tooltip("Hedef FPS. Android ekran yenilemesiyle sınırlar (60 Hz ekranda 60). " +
+                 "Ayarlanmazsa Unity Android'de 30 FPS çalışır.")]
+        public int maxFrameRate = 120;
+
         [Header("Kamera / ekran")]
         [Tooltip("Her ekran oranında yatayda görünecek dünya genişliği.")]
         public float targetWorldWidth = 10.8f;

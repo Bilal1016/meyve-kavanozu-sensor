@@ -92,6 +92,7 @@ namespace MeyveKavanozu.EditorTools
             var aim = new GameObject("AimLine").AddComponent<AimLine>();
             aim.transform.SetParent(dropper.transform, false);
 
+            Set(game, "config", config);
             Set(game, "factory", factory);
             Set(factory, "config", config);
             Set(factory, "chain", chain);
