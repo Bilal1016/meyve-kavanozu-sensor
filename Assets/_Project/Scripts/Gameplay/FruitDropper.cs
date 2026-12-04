@@ -21,6 +21,7 @@ namespace MeyveKavanozu.Gameplay
         Fruit held;
         bool firstSpawn = true;
         bool aiming;
+        bool heldHidden;
         float aimX;
         float nextSpawnTime;
 
@@ -45,7 +46,19 @@ namespace MeyveKavanozu.Gameplay
             {
                 aiming = false;
                 aimLine.Hide();
+                // Sallamada kapak elde tutulan meyveyle aynı yükseklikte: meyve küçülerek saklanır.
+                if (game.State == GameState.ShakeMode && held != null && !heldHidden)
+                {
+                    heldHidden = true;
+                    held.PlayShrink(0.15f);
+                }
                 return;
+            }
+
+            if (heldHidden)
+            {
+                heldHidden = false;
+                if (held != null) held.PlayGrow(0.2f, config.spawnGrowDuration);
             }
 
             if (held == null && Time.time >= nextSpawnTime)

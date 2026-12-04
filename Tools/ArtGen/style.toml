@@ -1,0 +1,72 @@
+# ArtGen — TEK ayar dosyası: renk paleti ve stil parametreleri.
+# Stil, meyve setine uyar: düz dolgu, tek gölge tonu, ortak koyu kahverengi kontur.
+# Ölçüler dünya birimi (1 birim = 1080x1920'de 100 px). Değiştirdikten sonra: python artgen.py all
+
+[output]
+supersample = 4
+unity_art_dir = "../../Assets/_Project/Art"
+out_dir = "out"           # önizlemeler (git'e girmez)
+
+[palette]
+outline = "#4E3226"       # meyvelerle aynı kontur (RGB 78,50,38)
+glass = "#CDEFF6"
+glass_shade = "#9ED6E6"
+glass_light = "#FFFFFF"
+lid = "#F27A6B"
+lid_shade = "#D9584F"
+danger = "#F0505E"
+danger_dark = "#B52E3E"
+shadow = "#7A5040"
+
+# ---------------- Kavanoz ----------------
+# wall_thickness GameConfig.wallThickness ile AYNI olmalı (Jar.Build uyarır).
+[jar]
+ppu = 200                 # dokular 1080'de ~2 kat çözünürlük (1170 genişlikte de keskin)
+wall_thickness = 0.4
+outline = 0.05            # kontur kalınlığı (birim)
+corner_radius = 0.32      # dış alt köşe yuvarlaklığı
+rim_overhang = 0.10       # ağız halkasının duvardan taşması
+rim_below = 0.12          # halkanın ağızdan aşağı inen kısmı
+rim_above = 0.22          # halkanın ağızdan yukarı çıkan kısmı
+glass_alpha = 0.75
+highlight_width = 0.07
+
+[lid]
+height = 0.60
+corner_radius = 0.18
+overhang = 0.12           # kapağın kavanoz dış kenarından taşması (Unity'de yerleşim)
+
+[danger_line]
+tile = 0.40               # bir kesik + boşluk
+dash = 0.24
+height = 0.13
+
+# ---------------- Arka plan ----------------
+[background]
+gradient = ["#FFF6E2", "#FFE9D6", "#FFDCD8"]   # üst → orta → alt
+
+# ---------------- Meyveler (python artgen.py fruits) ----------------
+# Orijinal set: source/fruits (proje sahibinin görselleri, değiştirilmez). Çıktı: Art/Fruits.
+# Oyundaki gövde yarıçapları (GameConfig.fruitRadii ile aynı) — fruits-preview gerçek boyut için.
+[preview]
+px_per_unit = 100
+radii = [0.26, 0.34, 0.43, 0.52, 0.62, 0.74, 0.86, 0.98, 1.12, 1.30, 1.48]
+
+# Çizgi kalınlaştırma: küçük meyveler oyunda daha çok küçüldüğü için daha çok kalınlaşır.
+[thicken]
+# dış kontura eklenen px; iç çizgiler bunun inner_ratio katı kadar
+inner_ratio = 0.4
+Kiraz = 12.0
+Cilek = 9.0
+Uzum = 5.0
+Portakal = 4.5
+Elma = 3.0
+
+# Göz nakli:
+# Armudun gözü tasarımı değiştirilmeden kirazın göz noktalarının üstüne konur.
+# scale = hedef gövde yarıçapı / kaynak gövde yarıçapı (kiraz 0.381 / armut 0.335).
+[eyes.Kiraz]
+source = "Armut"
+source_eyes = [[187, 294], [324, 294]]   # armut göz merkezleri (yaklaşık; halka ölçülerek düzeltilir)
+target_eyes = [[180.4, 263.5], [331.2, 263.5]]  # kirazın eski göz noktaları
+scale = 1.14

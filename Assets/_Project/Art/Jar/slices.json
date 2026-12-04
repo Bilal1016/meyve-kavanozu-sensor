@@ -1,0 +1,95 @@
+{
+  "items": [
+    {
+      "name": "JarFront",
+      "ppu": 200,
+      "border": [
+        106,
+        96,
+        106,
+        82
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pad": {
+        "left": 0.53,
+        "right": 0.53,
+        "bottom": 0.43000000000000005,
+        "top": 0.25
+      },
+      "wall_thickness": 0.4
+    },
+    {
+      "name": "JarShine",
+      "ppu": 200,
+      "border": [
+        0,
+        32,
+        0,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "JarShadow",
+      "ppu": 128,
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "LidCap",
+      "ppu": 200,
+      "border": [
+        64,
+        0,
+        64,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "LidSide",
+      "ppu": 200,
+      "border": [
+        0,
+        10,
+        0,
+        10
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "DangerLine",
+      "ppu": 200,
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

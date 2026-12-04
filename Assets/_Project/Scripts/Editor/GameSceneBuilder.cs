@@ -67,7 +67,18 @@ namespace MeyveKavanozu.EditorTools
             SceneBuilder.CreateGlobalLight();
 
             var jar = new GameObject("Jar").AddComponent<Jar>();
-            jar.Build(config, square);
+            jar.Build(config, square, LoadJarArt(config));
+
+            // Arka plan: gradyan + bokeh (paralaks). Kameradan bağımsız nesne; kamerayı izler.
+            var bg = new GameObject("Background").AddComponent<BackgroundParallax>();
+            var bgGrad = new GameObject("Gradient").AddComponent<SpriteRenderer>();
+            bgGrad.transform.SetParent(bg.transform, false);
+            bgGrad.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/BgGradient.png");
+            bgGrad.sortingOrder = -100;
+            Set(bg, "config", config);
+            Set(bg, "cam", camGo.GetComponent<Camera>());
+            Set(bg, "gradient", bgGrad);
+            Set(bg, "bokehSprite", AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/Bokeh.png"));
 
             var fruitPrefab = BuildFruitPrefab(circle);
 
@@ -132,6 +143,36 @@ namespace MeyveKavanozu.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");
+        }
+
+        // ---------- Görseller (ArtGen çıktısı) ----------
+
+        const string ArtFolder = ProjectRoot + "/Art";
+
+        static JarArt LoadJarArt(GameConfig cfg)
+        {
+            string dir = ArtFolder + "/Jar/";
+            Sprite S(string n) => AssetDatabase.LoadAssetAtPath<Sprite>(dir + n + ".png");
+            var art = new JarArt
+            {
+                front = S("JarFront"), shine = S("JarShine"), shadow = S("JarShadow"),
+                lidCap = S("LidCap"), lidSide = S("LidSide"), dangerLine = S("DangerLine")
+            };
+            if (!art.IsValid)
+            {
+                Debug.LogWarning("[GameSceneBuilder] Kavanoz görselleri yok (Tools/ArtGen: python artgen.py jar); geçici görsel.");
+                return null;
+            }
+            var info = SliceInfo.Find(dir + "slices.json", "JarFront");
+            art.padLeft = info.pad.left;
+            art.padRight = info.pad.right;
+            art.padBottom = info.pad.bottom;
+            art.padTop = info.pad.top;
+            if (art.lidCap != null) art.lidCapHeight = art.lidCap.bounds.size.y;
+            if (!Mathf.Approximately(info.wall_thickness, cfg.wallThickness))
+                Debug.LogWarning($"[GameSceneBuilder] Kavanoz görseli duvar kalınlığı {info.wall_thickness}, GameConfig {cfg.wallThickness}: " +
+                                 "Tools/ArtGen/style.toml [jar] wall_thickness'i eşitleyip görselleri yeniden üretin.");
+            return art;
         }
 
         // ---------- Veri ----------

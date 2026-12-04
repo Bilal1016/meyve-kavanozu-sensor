@@ -12,6 +12,14 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Input System | 1.20.0 | https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20 | Unity Companion License | Unity'nin kendi paketi |
 | Unity Pipeline (com.unity.pipeline) | 1.0.1 | Unity CLI ile kuruldu | Unity Companion License | Yalnızca Editor; CLI'nin Editor'u sürmesi için |
 
+## Araçlar (yalnızca geliştirme; oyuna/APK'ya girmez)
+
+| Ad | Sürüm | Kaynak | Lisans | Not |
+|----|-------|--------|--------|-----|
+| Python | 3.13.17 | https://www.python.org | PSF License 2.0 | ArtGen görsel üretim betikleri |
+| NumPy | 2.5.5 | https://numpy.org | BSD-3-Clause (paket içi bileşenler: 0BSD, MIT, Zlib, CC0-1.0) | Piksel matematiği |
+| Pillow | 13.0.0 | https://python-pillow.org | MIT-CMU (HPND) | PNG okuma/yazma, ölçekleme, bulanıklaştırma |
+
 ## Fontlar
 
 | Ad | Kaynak | Lisans | Not |
@@ -22,7 +30,8 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 
 | Ad | Kaynak | Lisans | Not |
 |----|--------|--------|-----|
-| Meyve görselleri (11 adet, `Art/Fruits/`) | Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) | Proje sahibine ait, telifsiz | Kawaii set; 512 px PNG. Faz 3'te eklendi. |
+| Meyve görselleri (11 adet, `Art/Fruits/`) | Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) | Proje sahibine ait, telifsiz | Kawaii set; 512 px PNG. Orijinaller `Tools/ArtGen/source/fruits`. Kiraz, çilek, üzüm, portakal, elmada çizgiler ArtGen ile kalınlaştırıldı; kiraza armudun gözü kondu. |
+| Kavanoz, kapak, kırmızı çizgi, arka plan (`Art/Jar`, `Art/Background`) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 3 |
 
 ## Sesler ve müzik
 

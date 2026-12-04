@@ -82,6 +82,9 @@ namespace MeyveKavanozu.Data
         [Header("Sallama modu ve sensörler")]
         public ShakeSettings shake = new ShakeSettings();
 
+        [Header("Görsel")]
+        public BackgroundSettings background = new BackgroundSettings();
+
         // Kavanoz sınırları (iç yüzeyler).
         public float JarInnerLeft => jarCenterX - jarInnerWidth * 0.5f;
         public float JarInnerRight => jarCenterX + jarInnerWidth * 0.5f;

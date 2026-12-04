@@ -1,0 +1,3 @@
+# Yalnızca geliştirme aracı; oyuna girmez. Lisanslar CREDITS.md'de.
+numpy==2.5.5      # BSD-3-Clause
+pillow==13.0.0    # MIT-CMU (HPND)

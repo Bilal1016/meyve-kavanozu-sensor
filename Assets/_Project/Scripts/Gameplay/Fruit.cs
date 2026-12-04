@@ -75,6 +75,16 @@ namespace MeyveKavanozu.Gameplay
                 .AddTo(gameObject);
         }
 
+        // Görünmez olacak kadar küçülme (sallama sırasında elde tutulan meyve). Collider zaten kapalı.
+        public void PlayShrink(float duration)
+        {
+            scaleMotion.TryCancel();
+            scaleMotion = LMotion.Create(transform.localScale, Vector3.zero, duration)
+                .WithEase(Ease.InBack)
+                .BindToLocalScale(transform)
+                .AddTo(gameObject);
+        }
+
         public void OnDespawn()
         {
             scaleMotion.TryCancel();
