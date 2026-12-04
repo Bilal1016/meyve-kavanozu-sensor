@@ -54,6 +54,7 @@ namespace MeyveKavanozu.Gameplay
                 var f = factory.Spawn(result.ResultLevel, pos, simulated: true);
                 f.Body.linearVelocity = vel;
                 f.PlayGrow(config.mergeStartScale, config.mergeGrowDuration);
+                f.PlaySquash(config.fx.squashFrom, config.fx.squashDuration);
             }
             // BothPop: iki karpuz da yok olur; bonus skor OnMerge ile verilir.
 

@@ -137,6 +137,22 @@ namespace MeyveKavanozu.EditorTools
             Set(swipe, "shake", shake);
             Set(swipe, "sensors", sensors);
 
+            // ---- Birleşme efektleri ----
+            var fx = new GameObject("Effects").AddComponent<MergeEffects>();
+            string fxDir = ArtFolder + "/FX/";
+            Set(fx, "config", config);
+            Set(fx, "mergeSystem", merges);
+            Set(fx, "chain", chain);
+            Set(fx, "cameraShake", camShake);
+            Set(fx, "dropletMaterial", EnsureFxMaterial("FxDroplet", fxDir + "Droplet.png"));
+            Set(fx, "starMaterial", EnsureFxMaterial("FxStar", fxDir + "Star.png"));
+            Set(fx, "confettiMaterial", EnsureFxMaterial("FxConfetti", fxDir + "Confetti.png"));
+            Set(fx, "splatSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Splat.png"));
+            Set(fx, "ringSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Ring.png"));
+            Set(fx, "glowSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Glow.png"));
+            Set(fx, "font", TMP_Settings.defaultFontAsset);
+            Set(fx, "scoreMaterial", EnsureScoreMaterial(TMP_Settings.defaultFontAsset));
+
             var vignette = EnsurePlaceholderSprite("Vignette", 256, VignetteAlpha);
 
             GameUIBuilder.Build(game, score, dropper, quests, shake, chain, circle, square, vignette);
@@ -148,6 +164,50 @@ namespace MeyveKavanozu.EditorTools
         // ---------- Görseller (ArtGen çıktısı) ----------
 
         const string ArtFolder = ProjectRoot + "/Art";
+
+        // Parçacık materyali: URP 2D sprite gölgelendiricisi (parçacık rengi = vertex color ile boyanır).
+        static Material EnsureFxMaterial(string name, string texturePath)
+        {
+            string dir = ArtFolder + "/FX/Materials";
+            EnsureFolder(dir);
+            string path = $"{dir}/{name}.mat";
+            var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.shader = shader;
+            mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        // Uçan puan yazısı: kalın koyu kahverengi kontur + alt gölge (meyvelerin kontur rengi).
+        static Material EnsureScoreMaterial(TMP_FontAsset font)
+        {
+            string dir = ArtFolder + "/FX/Materials";
+            EnsureFolder(dir);
+            string path = $"{dir}/ScorePopup.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(font.material) { name = "ScorePopup" };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            var outline = new Color(78f / 255f, 50f / 255f, 38f / 255f, 1f);
+            mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.2f);
+            mat.EnableKeyword(ShaderUtilities.Keyword_Outline); // mobil SDF gölgelendiricide kontur anahtarla açılır
+            mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.3f);
+            mat.SetColor(ShaderUtilities.ID_OutlineColor, outline);
+            mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+            mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(outline.r, outline.g, outline.b, 0.6f));
+            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.8f);
+            mat.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.15f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
 
         static JarArt LoadJarArt(GameConfig cfg)
         {

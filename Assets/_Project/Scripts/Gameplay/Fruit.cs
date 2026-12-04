@@ -15,7 +15,7 @@ namespace MeyveKavanozu.Gameplay
         [SerializeField] FruitView view;
 
         MergeSystem mergeSystem;
-        MotionHandle scaleMotion;
+        MotionHandle scaleMotion, squashMotion;
         float diameter;
 
         public FruitDefinition Definition { get; private set; }
@@ -41,6 +41,7 @@ namespace MeyveKavanozu.Gameplay
             diameter = cfg.GetRadius(def.Level) * 2f;
 
             scaleMotion.TryCancel();
+            squashMotion.TryCancel();
             transform.localScale = Vector3.one * diameter;
             transform.rotation = Quaternion.identity;
 
@@ -75,6 +76,16 @@ namespace MeyveKavanozu.Gameplay
                 .AddTo(gameObject);
         }
 
+        // Squash & stretch: görsel yassılıp uzayarak (elastik) oturur. Yalnızca Visual; collider etkilenmez.
+        public void PlaySquash(Vector2 from, float duration)
+        {
+            squashMotion.TryCancel();
+            squashMotion = LMotion.Create(from, Vector2.one, duration)
+                .WithEase(Ease.OutElastic)
+                .Bind(view, (v, vw) => vw.SetSquash(v))
+                .AddTo(gameObject);
+        }
+
         // Görünmez olacak kadar küçülme (sallama sırasında elde tutulan meyve). Collider zaten kapalı.
         public void PlayShrink(float duration)
         {
@@ -88,6 +99,7 @@ namespace MeyveKavanozu.Gameplay
         public void OnDespawn()
         {
             scaleMotion.TryCancel();
+            squashMotion.TryCancel();
             IsMerging = false;
         }
 

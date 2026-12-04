@@ -4,6 +4,7 @@ Kullanım (Tools/ArtGen klasöründe, sanal ortamla):
     .venv\\Scripts\\python artgen.py all             # tüm görselleri yeniden üret
     .venv\\Scripts\\python artgen.py jar             # kavanoz, kapak, kırmızı çizgi, cam parlaması
     .venv\\Scripts\\python artgen.py bg              # arka plan gradyanı + bokeh
+    .venv\\Scripts\\python artgen.py fx              # efekt dokuları (damla, leke, yıldız, halka, ışık, konfeti)
     .venv\\Scripts\\python artgen.py fruits          # meyveler: source/fruits → işlem → Art/Fruits
     .venv\\Scripts\\python artgen.py fruits-preview  # meyve işleminin önce/sonra karşılaştırması (out/)
 Renk ve stil ayarları style.toml'dadır. Jar/Background klasörlerine Unity'nin 9-slice/ppu bilgisi
@@ -27,7 +28,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from gen import background, eyes, jar, sheets, thicken  # noqa: E402
+from gen import background, eyes, fx, jar, sheets, thicken  # noqa: E402
 
 SOURCE_FRUITS = os.path.join(HERE, "source", "fruits")
 
@@ -139,6 +140,7 @@ def cmd_fruits_preview(cfg):
 COMMANDS = {
     "jar": lambda cfg: write_set(cfg, "Jar", jar.ALL),
     "bg": lambda cfg: write_set(cfg, "Background", background.ALL),
+    "fx": lambda cfg: write_set(cfg, "FX", fx.ALL),
     "fruits": cmd_fruits,
     "fruits-preview": cmd_fruits_preview,
 }

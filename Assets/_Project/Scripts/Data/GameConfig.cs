@@ -84,6 +84,7 @@ namespace MeyveKavanozu.Data
 
         [Header("Görsel")]
         public BackgroundSettings background = new BackgroundSettings();
+        public EffectsSettings fx = new EffectsSettings();
 
         // Kavanoz sınırları (iç yüzeyler).
         public float JarInnerLeft => jarCenterX - jarInnerWidth * 0.5f;
