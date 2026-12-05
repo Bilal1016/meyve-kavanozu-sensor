@@ -12,9 +12,9 @@ namespace MeyveKavanozu.EditorTools
         public const string ArtDir = "Assets/_Project/Art/";
         public const string FruitsDir = ArtDir + "Fruits/";
         // ArtGen'in ürettiği klasörler: her birinde ppu/9-slice bilgisi için slices.json var.
-        static readonly string[] GeneratedDirs = { ArtDir + "Jar/", ArtDir + "Background/", ArtDir + "FX/" };
+        static readonly string[] GeneratedDirs = { ArtDir + "Jar/", ArtDir + "Background/", ArtDir + "FX/", ArtDir + "UI/" };
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4; // 4: Art/UI (Faz 4)
 
         void OnPreprocessTexture()
         {

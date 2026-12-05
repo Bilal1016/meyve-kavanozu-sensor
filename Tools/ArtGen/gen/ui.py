@@ -7,7 +7,7 @@ Stil meyve setine uyar: koyu kahverengi kontur, düz dolgu, tek gölge tonu, kü
 """
 import numpy as np
 
-from .canvas import Canvas, hex_rgb, mix, rot, sd_circle, sd_rect
+from .canvas import Canvas, hex_rgb, mix, rot, sd_circle, sd_ellipse, sd_polyline, sd_rect
 
 WHITE = np.ones(3, np.float32)
 
@@ -38,7 +38,7 @@ def _shape(x, y, w, h, r, circle, dy=0.0):
     return sd_rect(x, y, 0.0, w, dy, h + dy, min(r, w * 0.5, h * 0.5))
 
 
-def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4):
+def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4, pad=None, band=None):
     """Buton/panel/kart gövdesi. v: varyant sözlüğü. radius: px (verilmezse v.radius x yükseklik)."""
     ink = outline_rgb(cfg)
     fill, shade = colors(cfg, color) if isinstance(color, str) else color
@@ -46,7 +46,7 @@ def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4):
     lip = v["lip"] * min(h, 400)            # dev paneller dev kenar almasın
     drop = v["drop_shadow"] * min(h, 400)
     r = radius if radius is not None else v["radius"] * min(h, 260)
-    pad = ow + 3
+    pad = ow + 3 if pad is None else pad
     cv = _canvas(w, h, pad, pad, pad + drop, ss)
     x, y = cv.x, cv.y
 
@@ -71,7 +71,7 @@ def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4):
     else:
         cv.paint(face_in, fill)
 
-    band = v["shade_band"] * min(fh, 200)
+    band = v["shade_band"] * min(fh, 200) if band is None else band
     if band > 0:  # tek gölge tonu: yüzün alt hilali (meyvelerdeki gibi)
         up = _shape(x, y - lip - band, w, fh, r, circle)
         cv.paint(face_in * (1 - cv.cover(up + ow)), shade)
@@ -82,7 +82,7 @@ def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4):
         g = sd_rect(x, y, m, w - m, top - fh * 0.30, top, fh * 0.15)
         cv.paint(cv.cover(g, soft=1.5) * face_in * 0.45, WHITE)
     elif gloss and v["gloss"] == "dot":
-        s = min(w, fh)
+        s = min(w, fh) if circle else min(fh, 240)   # 9-slice parçada genişlikten bağımsız
         cx0 = (w * 0.16 if circle else min(r * 0.75, w * 0.2)) + ow
         cy = lip + fh - ow - s * (0.20 if circle else 0.22)
         L, th = s * 0.20, s * 0.085
@@ -97,18 +97,23 @@ def box(cfg, w, h, color, v, circle=False, radius=None, gloss=True, ss=4):
 # ---------------- İkonlar (beyaz, kahverengi konturlu) ----------------
 
 def _poly(x, y, pts):
-    """Dışbükey çokgen (saat yönünün tersi sıralı köşeler) için yaklaşık SDF (keskin köşeli)."""
+    """Dışbükey çokgen için kesin SDF: içeride kenar doğrularına, dışarıda kenar parçalarına uzaklık
+    (yaklaşık sürüm sivri uçlarda konturu aşırı taşırıyordu)."""
     pts = np.asarray(pts, np.float32)
     area = np.sum(pts[:, 0] * np.roll(pts[:, 1], -1) - np.roll(pts[:, 0], -1) * pts[:, 1])
     if area < 0:  # saat yönündeyse çevir
         pts = pts[::-1]
-    d = None
+    hp, seg = None, None
     for a, b in zip(pts, np.roll(pts, -1, axis=0)):
         e = b - a
-        n = np.array([e[1], -e[0]], np.float32) / max(np.hypot(*e), 1e-6)  # dış normal
+        L2 = float(e @ e) or 1e-9
+        n = np.array([e[1], -e[0]], np.float32) / np.sqrt(L2)  # dış normal
         di = (x - a[0]) * n[0] + (y - a[1]) * n[1]
-        d = di if d is None else np.maximum(d, di)
-    return d
+        hp = di if hp is None else np.maximum(hp, di)
+        t = np.clip(((x - a[0]) * e[0] + (y - a[1]) * e[1]) / L2, 0, 1)
+        ds = np.hypot(x - (a[0] + e[0] * t), y - (a[1] + e[1] * t))
+        seg = ds if seg is None else np.minimum(seg, ds)
+    return np.where(hp < 0, hp, seg)
 
 
 def _wedge(x, y, a1, a2):
@@ -135,16 +140,16 @@ def icon_sdf(name, x, y):
         door = sd_rect(x, y, -0.13, 0.13, -0.62, -0.14, 0.06)
         return np.maximum(np.minimum(roof, body), -door)
     if name == "restart":
-        ring = np.abs(np.hypot(x, y) - 0.40) - 0.11
-        ring = np.maximum(ring, -_wedge(x, y, 18, 75))
-        th = np.deg2rad(18)
-        c = np.array([np.cos(th), np.sin(th)]) * 0.40
-        t = np.array([np.sin(th), -np.cos(th)])   # saat yönünde teğet
-        n = np.array([np.cos(th), np.sin(th)])
-        tip = c + t * 0.30
-        p1, p2 = c + n * 0.27, c - n * 0.27
-        head = _poly(x, y, [p1, p2, tip]) - 0.03
-        return np.minimum(ring, head)
+        # ↻: 55°den saat yönünde 260° yay; ok ucu yayın sonunda (155°), boşluğa doğru bakar
+        th = np.deg2rad(np.linspace(55, -205, 48))
+        y = y + 0.04
+        arc = sd_polyline(x, y, np.stack([np.cos(th), np.sin(th)], 1).astype(np.float32) * 0.42, 0.18)
+        e = th[-1]
+        c = np.array([np.cos(e), np.sin(e)]) * 0.42
+        t = np.array([np.sin(e), -np.cos(e)])   # saat yönünde teğet
+        n = np.array([np.cos(e), np.sin(e)])
+        head = _poly(x, y, [c + n * 0.25, c - n * 0.25, c + t * 0.30]) - 0.02
+        return np.minimum(arc, head)
     if name == "gear":
         g = sd_circle(x, y, 0, 0, 0.42)
         for k in range(8):
@@ -159,6 +164,38 @@ def icon_sdf(name, x, y):
         balls = np.minimum(sd_circle(x, y, 0, 0.5, 0.09),
                            np.minimum(sd_circle(x, y, -0.6, 0.37, 0.08), sd_circle(x, y, 0.6, 0.37, 0.08)))
         return np.minimum(np.minimum(np.minimum(base, mid), np.minimum(left, right)) - 0.03, balls)
+    if name == "music":
+        heads = np.minimum(sd_ellipse(x, y, -0.30, -0.38, 0.19, 0.14, 20), sd_ellipse(x, y, 0.34, -0.26, 0.19, 0.14, 20))
+        stems = np.minimum(sd_rect(x, y, -0.18, -0.06, -0.38, 0.40, 0.03), sd_rect(x, y, 0.46, 0.58, -0.26, 0.52, 0.03))
+        beam = _poly(x, y, [(-0.18, 0.28), (0.58, 0.40), (0.58, 0.60), (-0.18, 0.48)])
+        return np.minimum(np.minimum(heads, stems), beam - 0.02)
+    if name == "sound":
+        body = np.minimum(sd_rect(x, y, -0.62, -0.30, -0.20, 0.20, 0.05),
+                          _poly(x, y, [(-0.38, -0.20), (0.02, -0.50), (0.02, 0.50), (-0.38, 0.20)]) - 0.03)
+        r = np.hypot(x - 0.02, y)
+        waves = np.minimum(np.abs(r - 0.36) - 0.07, np.abs(r - 0.58) - 0.07)
+        cut = np.abs(y) - 0.9 * (x - 0.02)  # yalnızca sağa bakan yay parçaları (±42°)
+        return np.minimum(body, np.maximum(waves, cut))
+    if name == "target":
+        ring = np.abs(np.hypot(x, y) - 0.40) - 0.09
+        dot = sd_circle(x, y, 0, 0, 0.13)
+        ticks = np.minimum(sd_rect(x, y, -0.07, 0.07, 0.36, 0.66, 0.05), sd_rect(x, y, -0.07, 0.07, -0.66, -0.36, 0.05))
+        ticks = np.minimum(ticks, np.minimum(sd_rect(x, y, 0.36, 0.66, -0.07, 0.07, 0.05), sd_rect(x, y, -0.66, -0.36, -0.07, 0.07, 0.05)))
+        return np.minimum(np.minimum(ring, dot), ticks)
+    if name == "doc":
+        page = sd_rect(x, y, -0.42, 0.42, -0.58, 0.58, 0.10)
+        lines = None
+        for k, yy in enumerate((0.28, 0.04, -0.20)):
+            l = sd_rect(x, y, -0.24, 0.24 if k < 2 else 0.08, yy - 0.055, yy + 0.055, 0.05)
+            lines = l if lines is None else np.minimum(lines, l)
+        return np.maximum(page, -lines)
+    if name == "check":
+        pts = np.array([(-0.46, 0.02), (-0.14, -0.32), (0.48, 0.38)], np.float32)
+        return sd_polyline(x, y, pts, 0.26)
+    if name == "arrow":  # aşağı ok
+        shaft = sd_rect(x, y, -0.16, 0.16, -0.05, 0.62, 0.08)
+        head = _poly(x, y, [(-0.50, 0.02), (0.50, 0.02), (0.0, -0.62)]) - 0.04
+        return np.minimum(shaft, head)
     raise KeyError(name)
 
 
@@ -240,3 +277,178 @@ def _pad_image(img, pad_x, pad_y):
     out = Image.new("RGBA", (img.width + 2 * pad_x, img.height + 2 * pad_y))
     out.alpha_composite(img, (pad_x, pad_y))
     return out
+
+
+# =====================================================================
+# Üretim (python artgen.py ui): seçilen varyant ([ui] style) → Art/UI
+# Dokular referans ekranın `scale` katı çözünürlükte (keskinlik); ppu = 100 x scale, böylece
+# Canvas'ta (reference ppu 100) 1 doku pikseli = 1/scale referans pikseli. border = (sol, alt, sağ, üst) px.
+# =====================================================================
+
+def _prod(cfg):
+    u = cfg["ui"]
+    S = u["scale"]
+    v = dict(variant(cfg, u["style"]))
+    v["outline"] = v["outline"] * S
+    return v, S, 100 * S
+
+
+def _meta(ppu, border=(0, 0, 0, 0), pivot=(0.5, 0.5)):
+    return {"ppu": ppu, "border": [int(round(b)) for b in border], "pivot": list(pivot)}
+
+
+def _button(color):
+    """9-slice dikdörtgen buton (120 referans px yükseklik için; UiKit büyük butonlarda kenarları ölçekler)."""
+    def make(cfg):
+        v, S, ppu = _prod(cfg)
+        h, b = 120 * S, 70 * S
+        img, (p, _) = box(cfg, 2 * b + 8, h, color, v, radius=36 * S, pad=2)
+        return img, _meta(ppu, (b + p, 44 * S + p, b + p, 44 * S + p))
+    return make
+
+
+def _circle(color, size_ref):
+    def make(cfg):
+        v, S, ppu = _prod(cfg)
+        img, _ = box(cfg, size_ref * S, size_ref * S, color, v, circle=True, pad=2)
+        return img, _meta(ppu)
+    return make
+
+
+def _panel(color, radius_ref, band_ref, gloss=False):
+    def make(cfg):
+        v, S, ppu = _prod(cfg)
+        r, bd = radius_ref * S, band_ref * S
+        b = r + 8 * S
+        img, (p, _) = box(cfg, 2 * b + 8, 2 * b + 8, color, v, radius=r, pad=2, band=bd, gloss=gloss)
+        return img, _meta(ppu, (b + p, b + p, b + p, b + p))
+    return make
+
+
+def _pill(color, h_ref):
+    """Yatay hap (çubuk izi/dolgusu, açma kapama izi): yalnızca ortası yatay gerilir."""
+    def make(cfg):
+        v, S, ppu = _prod(cfg)
+        h = h_ref * S
+        vv = dict(v, gloss="none")
+        img, (p, _) = box(cfg, h + 8, h, color, vv, radius=h / 2, pad=2, band=h * 0.22)
+        return img, _meta(ppu, (h / 2 + p, 0, h / 2 + p, 0))
+    return make
+
+
+def _ribbon(cfg):
+    v, S, ppu = _prod(cfg)
+    h = 92 * S
+    img, (ox, oy) = ribbon(cfg, h * 1.2, h, v)
+    side = ox + h * 0.2 + 4
+    return img, _meta(ppu, (side, 0, side, 0))
+
+
+def _icon(name, fill=None):
+    def make(cfg):
+        _, S, ppu = _prod(cfg)
+        f = hex_rgb(fill) if fill else None
+        return icon(cfg, name, 64 * S, outline_px=5.0 * S, fill=f), _meta(ppu)
+    return make
+
+
+def _ring(cfg):
+    """SALLA geri sayım halkası (Filled Radial360 ile boşalır)."""
+    _, S, ppu = _prod(cfg)
+    size = 272 * S
+    cv = Canvas(size=size, ss=4)
+    unit = 2.0 / size
+    r = np.hypot(cv.x, cv.y)
+    ring = np.abs(r - 0.88) - 0.06
+    cv.paint(cv.cover(ring - 5 * S * unit), outline_rgb(cfg))
+    cv.paint(cv.cover(ring), hex_rgb(cfg["ui"]["colors"]["yellow"][0]))
+    return cv.to_image(), _meta(ppu)
+
+
+def _white_circle(cfg):
+    """Geçiş/maske için düz beyaz daire (konturuz)."""
+    _, S, ppu = _prod(cfg)
+    cv = Canvas(size=256, ss=4)
+    cv.paint(cv.cover(sd_circle(cv.x, cv.y, 0, 0, 0.99)), WHITE)
+    return cv.to_image(), _meta(ppu)
+
+
+def _logo_jar(cfg):
+    """Logo kavanozu: yarı saydam cam (arkasına UI'da meyveler konur), ağız halkası, parlama."""
+    _, S, ppu = _prod(cfg)
+    p = {k: hex_rgb(c) for k, c in cfg["palette"].items()}
+    size = 300 * S
+    cv = Canvas(size=size, ss=4)
+    x, y = cv.x, cv.y
+    unit = 2.0 / size
+    ow = 6 * S * unit
+    body = sd_rect(x, y, -0.78, 0.78, -0.92, 0.62, 0.30)
+    rim = sd_rect(x, y, -0.86, 0.86, 0.52, 0.80, 0.12)
+    cv.paint(np.clip(cv.cover(body) - cv.cover(body + ow), 0, 1), p["outline"])
+    inside = cv.cover(body + ow)
+    cv.paint(inside * 0.30, p["glass"])
+    cv.paint(inside * (x > 0.42) * 0.45, p["glass_shade"])
+    hl = sd_rect(x, y, -0.62, -0.50, -0.62, 0.36, 0.06)
+    cv.paint(cv.cover(hl) * 0.85, WHITE)
+    cv.paint(cv.cover(rim), p["outline"])
+    ri = cv.cover(rim + ow)
+    cv.paint(ri, p["glass"])
+    cv.paint(ri * (y < 0.62), p["glass_shade"])
+    cv.paint(cv.cover(sd_rect(x, y, -0.66, 0.66, 0.70, 0.74, 0.02)) * 0.9, WHITE)
+    return cv.to_image(), _meta(ppu)
+
+
+def _logo_lid(cfg):
+    v, S, ppu = _prod(cfg)
+    img, _ = box(cfg, 280 * S, 64 * S, "coral", v, radius=22 * S, pad=2)
+    return img, _meta(ppu)
+
+
+def _phone(cfg):
+    """Öğretici telefonu: kart rengi gövde, cam renginde ekran, alt düğme."""
+    v, S, ppu = _prod(cfg)
+    p = {k: hex_rgb(c) for k, c in cfg["palette"].items()}
+    W, H = 150 * S, 260 * S
+    img, (pad, _) = box(cfg, W, H, "card", v, radius=34 * S, pad=2, gloss=False, band=14 * S)
+    cv = Canvas(ss=4, width=img.width, height=img.height, units=(-pad, img.width - pad, -pad, img.height - pad))
+    scr = sd_rect(cv.x, cv.y, 16 * S, W - 16 * S, 44 * S, H - 30 * S, 14 * S)
+    cv.paint(cv.cover(scr), p["outline"])
+    cv.paint(cv.cover(scr + 4 * S), p["glass"])
+    btn = sd_circle(cv.x, cv.y, W / 2, 24 * S, 9 * S)
+    cv.paint(cv.cover(btn), p["outline"])
+    over = cv.to_image()
+    img.alpha_composite(over)
+    return img, _meta(ppu)
+
+
+ICON_NAMES = ("pause", "play", "gear", "home", "restart", "close", "music", "sound", "target",
+              "doc", "check", "arrow")
+
+
+def production_set(cfg):
+    sets = {}
+    for c in ("green", "orange", "coral", "blue", "yellow", "grey"):
+        sets[f"Btn_{c}"] = _button(c)
+        sets[f"Circle_{c}"] = _circle(c, 128)
+    sets["ShakeFace"] = _circle("coral", 240)
+    sets["Dot_yellow"] = _circle("yellow", 48)
+    sets["Dot_grey"] = _circle("grey", 48)
+    sets["Knob"] = _circle("card", 64)
+    sets["Panel"] = _panel("cream", 56, 26)
+    sets["Card"] = _panel("card", 34, 14)
+    sets["CardDone"] = _panel("yellow", 34, 14)
+    sets["Ribbon"] = _ribbon
+    sets["BarTrack"] = _pill("track", 40)
+    sets["BarFill_green"] = _pill("green", 40)
+    sets["BarFill_orange"] = _pill("orange", 40)
+    sets["ToggleOn"] = _pill("green", 56)
+    sets["ToggleOff"] = _pill("grey", 56)
+    sets["Ring"] = _ring
+    sets["CircleWhite"] = _white_circle
+    sets["LogoJar"] = _logo_jar
+    sets["LogoLid"] = _logo_lid
+    sets["Phone"] = _phone
+    for n in ICON_NAMES:
+        sets[f"Icon_{n}"] = _icon(n)
+    sets["Icon_crown"] = _icon("crown", cfg["ui"]["colors"]["yellow"][0])
+    return sets

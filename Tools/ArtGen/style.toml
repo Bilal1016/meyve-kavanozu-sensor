@@ -73,6 +73,10 @@ scale = 1.14
 
 # ---------------- Arayüz (python artgen.py ui-preview / ui) ----------------
 # Ölçüler 1080x1920 referans ekran pikseli. Her renk: [dolgu, gölge tonu].
+[ui]
+style = "B"              # Faz 4'te seçilen varyant
+scale = 2                 # dokular referansın 2 katı çözünürlükte (ppu 200)
+
 [ui.colors]
 green = ["#8BD95B", "#5DB443"]
 orange = ["#FFBA4F", "#F08C2F"]

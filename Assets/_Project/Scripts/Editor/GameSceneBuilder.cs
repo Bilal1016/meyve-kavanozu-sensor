@@ -424,7 +424,7 @@ namespace MeyveKavanozu.EditorTools
 
         // ---------- Yardımcılar ----------
 
-        static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             var slash = path.LastIndexOf('/');
