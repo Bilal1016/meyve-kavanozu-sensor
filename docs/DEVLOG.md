@@ -191,3 +191,58 @@ Stil karşılaştırması, meyve tablosu, küçük meyve denemeleri ve çizgi ka
 - HUD, görev kartları ve SALLA butonu geçici görünümde (Faz 4).
 - Performans: efektler havuzlu, ama 60 FPS ölçümü cihazda Faz 5/6'da yapılacak. Efekt durum nesneleri (LitMotion bağlama durumu) birleşme başına küçük bir ayırma yapıyor; gerekirse havuzlanır.
 - Unity'nin kendiliğinden değiştirdiği ayar dosyaları (URP asset'leri, TMP fallback, `ProjectSettings`, `UnityConnectSettings`) commit'lenmedi; ne yapılacağına karar verilecek.
+
+## Faz 4 – Arayüz (5–6 Aralık 2026)
+
+### Yapılanlar
+- **Unity'nin kendiliğinden değiştirdiği ayar dosyaları (Faz 3 notu):** URP asset'leri, `ProjectSettings` ve benzerlerindeki sürüm/serileştirme güncellemeleri incelendi ve ayrı commit'lendi ("Unity otomatik ayar güncellemeleri"). TMP'nin LiberationSans yedek (fallback) atlasındaki değişiklikler ise geçici gürültüydü; kaynağı aşağıda.
+- **Stil seçimi:** ArtGen ile üç UI varyantı (A şeker, B düz, C tombul) ve dört OFL font adayı aynı tabloda, Faz 3 oyun görüntüsü üzerine gerçek boyutlu HUD maketleriyle karşılaştırıldı (`docs/screenshots/faz4/ui_stil_karsilastirma.png`). Tablo aynı zamanda Türkçe karakter kontrolüydü. **B (meyvelerle aynı kural: düz dolgu + tek gölge tonu + kahverengi kontur) ve Baloo 2** seçildi.
+- **UI kiti (`python artgen.py ui`):** renkli 9-slice butonlar ve daireler, krem panel, kart, mercan kurdele, ilerleme çubuğu, kaydırıcı topuzu, SALLA yüzü (açık/kapalı), hak noktaları, geri sayım halkası, 13 ikon, kavanoz logosu ve kapağı, öğretici telefonu. Dokular 2x çözünürlükte (ppu 200) üretilir; `UI.spriteatlasv2` (ASTC 4x4, 9-slice'lar için sıkı paketleme kapalı).
+- **Font:** Baloo 2 ExtraBold (OFL). `Tools > Build > UI Art` TMP font asset'ini **statik** atlas olarak üretir (ASCII + Türkçe + birkaç işaret) ve üç yazı materyali kurar: kalın kontur + gölge (başlık, buton, skor), ince kontur (küçük yazılar), konturuz (kart ve ayar metinleri). Tüm yazılar bu fontta; uçan "+puan" yazısı ve geçici meyve etiketi de.
+- **Ortak altyapı:** `ButtonFeedback` (basınca küçülür, bırakınca yaylanır, unscaled), `UiPanel` (karartma + zıplayarak/kayarak açılan panel), `SafeAreaFitter` + `ScreenSafeArea.DebugInsets` (Editor'da sahte çentik), `SceneLoader` + `SceneTransition` (şeker renkli daire geçişi, kendini tembel kurar), `UiSignals` (Faz 5 ses kancaları), `AppBootstrap` (kare hızı).
+- **Ekranlar:**
+  - *Boot:* kavanoz düşüp zıplar, meyveler sırayla belirir, kapak kapanır, başlık harf harf "pop" yapar (~1.6 sn); dokununca atlanır.
+  - *Ana menü:* nefes alan logo, nabız atan OYNA, taçlı en iyi skor rozeti, ayarlar, arkada yavaşça süzülen meyveler.
+  - *HUD:* onaylanan maketle aynı yerleşim. Skor sayarak artar, "Sıradaki" balonu, görev kartları (ikon + metin + ilerleme çubuğu), SALLA (hak varken mercan, nabız, arkada dönen ışık; geri sayım halkası; 3 nokta).
+  - *Duraklatma:* `Time.timeScale = 0`, önceki durum (Playing/ShakeMode) hatırlanır, bulanık arka plan; Devam, Yeniden Başla, Ayarlar, Ana Menü. Mobilde uygulama arka plana geçince otomatik açılır.
+  - *Ayarlar:* müzik, efekt sesi, eğim hassasiyeti, kalibrasyon (ilerleme çubuğu + durum yazısı), sıfırla, Lisanslar.
+  - *Lisanslar:* `CREDITS.md`'den üretilen kaydırılabilir zengin metin.
+  - *Oyun sonu:* 0.6 sn bekleme, skor 0'dan sayar, yeni rekorda eğik kurdele + UI konfetisi, ulaşılan en büyük meyve, Tekrar Oyna / Ana Menü.
+  - *İlk sallama öğreticisi:* ilk hak kazanılıp ödül yıldızı SALLA'ya ulaşınca oyun durur; eğilip sarsılan telefon, "Telefonu eğ ve salla!", SALLA'yı gösteren zıplayan ok, "Anladım". Yalnızca bir kez.
+- **Kalibrasyon:** "telefonu oynarken tuttuğun gibi tut" duruşu 1.2 sn ölçülür. Ekran düzlemindeki yerçekimi açısının dikten sapması ±35° ile sınırlanıp kaydedilir ve sallamada eğimden çıkarılır. Telefon masada düz yatıyorsa reddedilir. Game sahnesinde `SensorHub`'ın sağlayıcısı (`SensorDemand.Calibration`), menüde panelin kendi kısa ömürlü sağlayıcısı kullanılır.
+- **Sahne kurucuları:** `Tools > Build > Boot Scene / Main Menu Scene / Game Scene / Scenes (hepsi)`. Ortak yardımcılar `UiKit`, ortak paneller `PanelBuilders` (Ayarlar + Lisanslar iki sahnede aynı). Build Settings sırası Boot → MainMenu → Game. `CreditsExporter` CREDITS.md'yi `Data/Credits.txt`'e çevirir (kurucularda ve her build öncesinde).
+- **Build:** `Tools > Build > Android Dev APK` artık Build Settings'teki tüm sahneleri alır (Boot → MainMenu → Game; 71 MB, ~10 dk, 0 hata). Cihaza kurulum bu fazda yapılmadı.
+- **Testler:** `PauseState`, `MaxLevelTracker`, `TiltCalibration`, `CreditsFormatter`, `NumberFormat`, `BoxBlur` için 25 yeni EditMode testi; toplam 99, hepsi geçiyor.
+
+### Teknik kararlar
+- **UI kiti de kodla üretiliyor (Kenney yerine):** meyvelerle birebir aynı kontur rengi ve gölge kuralı; tek ayar dosyasından renk değişikliği; lisans riski yok.
+- **Statik font atlası:** dinamik atlas Play mode'da büyüyüp asset'i sürekli değiştiriyordu (git gürültüsü). Gerekli karakterler önceden çizilir; yeni karakter gerekirse `UiArtInstaller.Charset`'e eklenir.
+- **Buton kenarları oranlı:** 9-slice buton sprite'ı 120 px yükseklik için çizildi; farklı yükseklikte `pixelsPerUnitMultiplier = 120 / yükseklik` ile köşe yarıçapı ve kontur oranı korunur.
+- **Ölçek animasyonları ayrı nesnelerde:** nabız (sarmalayıcı), basma hissi (görsel kök) ve ödül zıplaması (yüz) farklı RectTransform'lara uygulanır; aynı nesnede çakışıp birbirini bozmasın.
+- **Paneller hep aktif bir "sahip" nesnede:** bileşen olaylara abone kalır, yalnızca içerik kökü açılıp kapanır. Kapalı kökün altındaki bileşenlerin `Awake`'i çalışmadığı için (ör. `PauseBackdrop`) referanslar ilk kullanımda alınır.
+- **Duraklatma bulanıklığı tek seferlik:** kamera bir kez ekranın 1/8'i çözünürlüğe (2 kat büyük çizilip küçültülerek) çizilir, CPU'da ayrık kutu bulanıklığı (2 geçiş ≈ Gauss, ~30 bin piksel) uygulanır. Her kare maliyeti yok.
+- **Ses kancaları tek yerde:** ekranlar ve oyun sistemleri ses kodunu bilmez; `UiSignals` olaylarını Faz 5'teki ses yöneticisi dinleyecek. Oyun olaylarını `AudioHooks` aktarır. Domain reload kapalı olduğu için statik olaylar `SubsystemRegistration`'da sıfırlanır.
+- **Titreşim eklenmedi** (Faz 2 kararı geçerli).
+
+### Doğrulama (Play mode, CLI ile)
+- Boot → MainMenu → OYNA → Game akışı; 3 tur Ana Menü ↔ Oyun döngüsünde konsol hatası yok.
+- Öğretici: ilk seferde açılır ve oyunu durdurur; "Anladım" sonrası Playing'e döner, ikinci hakta açılmaz.
+- Sallama sırasında duraklatma: kalan süre donar (0.79 → 0.79), devamda ShakeMode'a döner; bitişte yerçekimi normal.
+- Kalibrasyon (Editor simülasyonu): "Tamam! Telefon zaten dik.", açı 0.
+- Ekran görüntüleri `docs/screenshots/faz4/` altında (her ekran 1080x1920 ve 1080x2400). 2400 görüntülerinde 110 px üst ve 60 px alt sahte çentik var.
+
+### Sorunlar ve çözümleri
+- **Fredoka ve Lilita One'da Türkçe eksik:** ğ, ş, İ, Ğ, Ş yoktu (karşılaştırma tablosunda kutu olarak göründü). Baloo 2 tamdı. Google Fonts'ta Baloo 2 yalnızca değişken font olarak var; statik ExtraBold örneği upstream depodan alındı (fontTools gerekmedi).
+- **SDF ikonlarda sivri uç patlaması:** yaklaşık çokgen SDF'i keskin köşelerde konturu şişirip ikonu okunmaz yapıyordu (yeniden başla, onay). Tam dışbükey çokgen SDF'ine ve yay çizgisine geçildi.
+- **LiberationSans yedek atlası kirleniyordu:** oturum başında açık kalan eski Game sahnesinin LiberationSans yazıları "ı" harfini dinamik yedek atlasa ekletiyordu. Tüm yazılar (geçici meyve etiketi dahil) Baloo 2'ye geçince tam bir oyun turunda atlas hiç değişmedi.
+- **Play mode'da derleme:** Play mode açıkken betik değişince Unity yeniden derleyip bileşenlerin özel alanlarını sıfırladı (NullReference). Derleme ve sahne kurulumu artık yalnızca Play mode kapalıyken.
+- **Logo başlığı kavanozun üstüne kaydı:** boşta animasyonu konumu ofset yerine mutlak yazıyordu.
+- **Kaydırıcı topuzu yumurta gibi uzadı:** Slider tutamacı dikeyde satır yüksekliğine esniyor; boy farkı 0 yapıldı.
+- **Duraklatma arka planı pikselli:** yalnızca GPU'da küçültüp büyütmek 16 kat büyütmede blok bırakıyordu → CPU kutu bulanıklığı.
+- **Build, Unity servis bağlantısını açıyor:** Android build `ProjectSettings/UnityConnectSettings.asset`'te `m_Enabled`'ı 0'dan 1'e çevirdi. Unity servisleri kullanılmadığı için gürültü sayılıp geri alındı; sonraki build'lerde yeniden görülürse aynı şekilde geri alınır.
+- **SALLA ışığı görünmüyordu:** bileşen ışığın rengini beyaza sıfırlıyordu (krem zeminde kayboldu) ve ışık yüzün arkasında kalıyordu; renk korunup boyut büyütüldü.
+
+### Sonraki faza notlar
+- Sesler `UiSignals`'a bağlanacak (buton, panel, skor sayacı, yeni rekor, görev, hak, sallama, öğretici). Müzik/efekt kaydırıcıları şimdilik yalnızca kaydediliyor.
+- Kalibrasyon gerçek cihazda denenmeli (Editor'da yalnızca simülasyon).
+- Ana menüde Android geri tuşu, ayarlarda dil seçimi yok.
