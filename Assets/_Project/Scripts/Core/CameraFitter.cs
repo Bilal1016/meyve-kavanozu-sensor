@@ -5,6 +5,7 @@ namespace MeyveKavanozu.Core
 {
     // Ortografik kamerayı ekran oranına uydurur: yatay genişlik her zaman sabit
     // (targetWorldWidth). Uzun ekranlarda (20:9) fazladan yükseklik üst/alta dağılır.
+    // Güvenli alan: üstteki çentik bandı kadar oyun alanı aşağı kaydırılır (HUD da o kadar iner).
     [ExecuteAlways]
     [RequireComponent(typeof(Camera))]
     public class CameraFitter : MonoBehaviour
@@ -12,7 +13,7 @@ namespace MeyveKavanozu.Core
         [SerializeField] GameConfig config;
 
         Camera cam;
-        float lastAspect = -1f;
+        float lastAspect = -1f, lastInset = -1f;
 
         void OnEnable()
         {
@@ -22,7 +23,8 @@ namespace MeyveKavanozu.Core
 
         void Update()
         {
-            if (cam != null && !Mathf.Approximately(cam.aspect, lastAspect))
+            if (cam != null && (!Mathf.Approximately(cam.aspect, lastAspect) ||
+                                !Mathf.Approximately(ScreenSafeArea.TopInset01(), lastInset)))
                 Apply();
         }
 
@@ -31,6 +33,7 @@ namespace MeyveKavanozu.Core
             if (config == null) return;
             if (cam == null) cam = GetComponent<Camera>();
             lastAspect = cam.aspect;
+            lastInset = ScreenSafeArea.TopInset01();
 
             float size = Mathf.Max(config.minOrthographicSize, config.targetWorldWidth * 0.5f / cam.aspect);
             cam.orthographicSize = size;
@@ -39,7 +42,9 @@ namespace MeyveKavanozu.Core
             float extra = 2f * (size - config.minOrthographicSize);
             float top = config.minOrthographicSize + extra * config.extraHeightTopShare;
             var p = transform.position;
-            transform.position = new Vector3(0f, top - size, p.z);
+            // Kamera yukarı kayınca dünya ekranda aşağı iner: çentik bandı kadar.
+            float inset = lastInset * 2f * size;
+            transform.position = new Vector3(0f, top - size + inset, p.z);
         }
     }
 }

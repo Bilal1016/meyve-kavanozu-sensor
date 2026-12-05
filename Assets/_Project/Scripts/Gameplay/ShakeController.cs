@@ -89,7 +89,8 @@ namespace MeyveKavanozu.Gameplay
 
         void Update()
         {
-            if (phase == Phase.Idle) return;
+            // Duraklatmada itki/eğim uygulanmaz (zaman durur, sensör yine de okunur).
+            if (phase == Phase.Idle || game.State == GameState.Paused) return;
             var s = Settings;
 
             if (phase == Phase.Active)
@@ -104,7 +105,9 @@ namespace MeyveKavanozu.Gameplay
 
                 if (p.HasTilt)
                 {
-                    var dir = tilt.Update(p.Gravity, Time.deltaTime);
+                    // Ayarlar > Kalibre et: oyuncunun rahat tutuşu "aşağı" sayılır.
+                    var g = TiltCalibration.Apply(p.Gravity, SaveData.TiltOffsetDeg);
+                    var dir = tilt.Update(g, Time.deltaTime);
                     Physics2D.gravity = dir * baseGravity.magnitude;
                 }
 
