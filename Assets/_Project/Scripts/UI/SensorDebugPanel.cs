@@ -91,8 +91,9 @@ namespace MeyveKavanozu.UI
             EnsureStyles();
             float vh = Screen.height / scale;
 
-            // Aç/kapa düğmesi: sol üst köşe; panel hemen altında (engellenen alan tek parça kalsın).
-            var toggleRect = new Rect(6f, 6f, 70f, 44f);
+            // Aç/kapa düğmesi: sol alt köşe (üstte duraklat butonu var); panel hemen üstünde
+            // (engellenen alan tek parça kalsın).
+            var toggleRect = new Rect(6f, vh - 50f, 70f, 44f);
             if (GUI.Button(toggleRect, open ? "Kapat" : "DBG", button)) SetOpen(!open);
 
             if (!open)
@@ -101,7 +102,8 @@ namespace MeyveKavanozu.UI
                 return;
             }
 
-            var area = new Rect(6f, 54f, VirtualWidth - 12f, Mathf.Min(470f, vh * 0.5f));
+            float areaH = Mathf.Min(470f, vh * 0.5f);
+            var area = new Rect(6f, toggleRect.y - 4f - areaH, VirtualWidth - 12f, areaH);
             SetBlockedArea(Union(area, toggleRect));
             GUI.Box(area, GUIContent.none, box);
             GUILayout.BeginArea(new Rect(area.x + 8f, area.y + 6f, area.width - 16f, area.height - 12f));

@@ -11,7 +11,8 @@ namespace MeyveKavanozu.Sensors
         None = 0,
         Charges = 1,    // sallama hakkı var → filtreler ısınsın, mod başında değerler hazır olsun
         ShakeMode = 2,  // mod sürüyor
-        Debug = 4       // debug paneli açık (yalnızca development build)
+        Debug = 4,      // debug paneli açık (yalnızca development build)
+        Calibration = 8 // Ayarlar > Kalibre et sürüyor
     }
 
     // Sensör sağlayıcısının sahibi ve yaşam döngüsü: en az bir talep varsa ve uygulama

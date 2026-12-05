@@ -7,24 +7,22 @@ using UnityEngine.UI;
 
 namespace MeyveKavanozu.UI
 {
-    // Geçici SALLA butonu: 3 noktalı hak göstergesi, hak varken nabız atar, yokken soluk.
-    // Sallama sırasında geri sayım halkası dolar → boşalır.
+    // SALLA butonu: 3 noktalı hak göstergesi; hak varken mercan rengi, nabız atar ve arkasında ışık döner,
+    // yokken gri. Sallama sırasında yüzün çevresindeki sarı halka kalan süreyle boşalır.
     public class ShakeButtonView : MonoBehaviour
     {
         [SerializeField] QuestManager quests;
         [SerializeField] ShakeController shake;
         [SerializeField] Button button;
         [SerializeField] Image face;
+        [SerializeField] Sprite faceOn, faceOff;
         [SerializeField] Image[] dots;
+        [SerializeField] Sprite dotOn, dotOff;
         [SerializeField] Image countdownRing;
         [SerializeField] RectTransform pulseTarget;
+        [SerializeField] Image glow;               // hak varken arkada dönen yumuşak ışık
 
-        static readonly Color ActiveColor = new Color(1f, 0.45f, 0.35f);
-        static readonly Color InactiveColor = new Color(0.75f, 0.72f, 0.7f);
-        static readonly Color DotOn = new Color(1f, 0.8f, 0.2f);
-        static readonly Color DotOff = new Color(1f, 1f, 1f, 0.35f);
-
-        MotionHandle pulse, punch;
+        MotionHandle pulse, punch, glowSpin, glowFade;
         int charges;
         bool shaking;
 
@@ -34,6 +32,9 @@ namespace MeyveKavanozu.UI
         {
             button.onClick.AddListener(() => shake.TryStart());
             countdownRing.fillAmount = 0f;
+            var c = glow.color;   // renk kurucudan (sıcak sarı), yalnızca saydamlık animasyonlu
+            c.a = 0f;
+            glow.color = c;
         }
 
         void OnEnable()
@@ -54,7 +55,7 @@ namespace MeyveKavanozu.UI
 
         void Update()
         {
-            if (shaking) SetCountdown(shake.Remaining01);
+            if (shaking) countdownRing.fillAmount = Mathf.Clamp01(shake.Remaining01);
         }
 
         void HandleStarted() => SetShaking(true);
@@ -62,25 +63,31 @@ namespace MeyveKavanozu.UI
 
         void SetCharges(int count)
         {
+            int old = charges;
             charges = count;
             Refresh();
+            // Yeni kazanılan hak noktası zıplar
+            if (count > old && count - 1 < dots.Length)
+                LMotion.Create(Vector3.one * 1.6f, Vector3.one, 0.4f).WithEase(Ease.OutBack)
+                    .BindToLocalScale(dots[count - 1].rectTransform).AddTo(gameObject);
         }
 
         void SetShaking(bool on)
         {
             shaking = on;
-            if (!on) countdownRing.fillAmount = 0f;
+            countdownRing.fillAmount = on ? 1f : 0f;
             Refresh();
         }
 
-        // 1 → 0: kalan süre oranı.
-        void SetCountdown(float remaining01) => countdownRing.fillAmount = Mathf.Clamp01(remaining01);
+        // Ödül yıldızı butona ulaştı (öğretici bunu bekler).
+        public event System.Action OnRewardReceived;
 
         // Ödül yıldızı ulaşınca.
         public void PlayReceive()
         {
+            OnRewardReceived?.Invoke();
             punch.TryCancel();
-            punch = LMotion.Create(Vector3.one * 1.25f, Vector3.one, 0.3f)
+            punch = LMotion.Create(Vector3.one * 1.25f, Vector3.one, 0.35f)
                 .WithEase(Ease.OutBack)
                 .BindToLocalScale(face.rectTransform)
                 .AddTo(gameObject);
@@ -90,21 +97,30 @@ namespace MeyveKavanozu.UI
         {
             bool ready = charges > 0 && !shaking;
             button.interactable = ready;
-            face.color = ready || shaking ? ActiveColor : InactiveColor;
+            face.sprite = ready || shaking ? faceOn : faceOff;
             for (int i = 0; i < dots.Length; i++)
-                dots[i].color = i < charges ? DotOn : DotOff;
+                dots[i].sprite = i < charges ? dotOn : dotOff;
 
             if (ready && !pulse.IsActive())
             {
-                pulse = LMotion.Create(Vector3.one, Vector3.one * 1.08f, 0.5f)
+                pulse = LMotion.Create(Vector3.one, Vector3.one * 1.07f, 0.55f)
                     .WithEase(Ease.InOutSine)
                     .WithLoops(-1, LoopType.Yoyo)
-                    .BindToLocalScale(pulseTarget);
+                    .BindToLocalScale(pulseTarget)
+                    .AddTo(gameObject);
+                glowSpin = LMotion.Create(0f, -360f, 6f).WithLoops(-1, LoopType.Restart)
+                    .Bind(glow.rectTransform, (v, t) => t.localEulerAngles = new Vector3(0f, 0f, v))
+                    .AddTo(gameObject);
+                glowFade.TryCancel();
+                glowFade = LMotion.Create(glow.color.a, 0.85f, 0.3f).BindToColorA(glow).AddTo(gameObject);
             }
             else if (!ready && pulse.IsActive())
             {
                 pulse.Cancel();
+                glowSpin.TryCancel();
                 pulseTarget.localScale = Vector3.one;
+                glowFade.TryCancel();
+                glowFade = LMotion.Create(glow.color.a, 0f, 0.2f).BindToColorA(glow).AddTo(gameObject);
             }
         }
     }

@@ -181,4 +181,47 @@ namespace MeyveKavanozu.Tests
             Assert.AreEqual(expected, NumberFormat.Score(v));
         }
     }
+
+    public class BoxBlurTests
+    {
+        static Color32[] Solid(int n, byte v)
+        {
+            var a = new Color32[n];
+            for (int i = 0; i < n; i++) a[i] = new Color32(v, v, v, 255);
+            return a;
+        }
+
+        [Test]
+        public void UniformImage_Unchanged()
+        {
+            var px = Solid(12 * 9, 120);
+            BoxBlur.Apply(px, 12, 9, 3);
+            foreach (var c in px) Assert.AreEqual(120, c.r);
+        }
+
+        [Test]
+        public void BrightPixel_SpreadsSymmetrically_TotalKept()
+        {
+            int w = 15, h = 15;
+            var px = Solid(w * h, 0);
+            px[7 * w + 7] = new Color32(255, 255, 255, 255);
+            BoxBlur.Apply(px, w, h, 2, iterations: 1);
+            Assert.Less(px[7 * w + 7].r, 255);
+            Assert.AreEqual(px[7 * w + 5].r, px[7 * w + 9].r);   // yatay simetri
+            Assert.AreEqual(px[5 * w + 7].r, px[9 * w + 7].r);   // dikey simetri
+            Assert.AreEqual(0, px[7 * w + 2].r);                  // yarıçap dışı etkilenmez
+            int sum = 0;
+            foreach (var c in px) sum += c.r;
+            Assert.That(sum, Is.InRange(230, 280));               // yuvarlama payıyla toplam korunur
+        }
+
+        [Test]
+        public void ZeroRadius_NoOp()
+        {
+            var px = Solid(4, 10);
+            px[0] = new Color32(200, 0, 0, 255);
+            BoxBlur.Apply(px, 2, 2, 0);
+            Assert.AreEqual(200, px[0].r);
+        }
+    }
 }
