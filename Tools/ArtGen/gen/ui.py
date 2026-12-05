@@ -431,6 +431,7 @@ def production_set(cfg):
         sets[f"Btn_{c}"] = _button(c)
         sets[f"Circle_{c}"] = _circle(c, 128)
     sets["ShakeFace"] = _circle("coral", 240)
+    sets["ShakeFaceOff"] = _circle("grey", 240)
     sets["Dot_yellow"] = _circle("yellow", 48)
     sets["Dot_grey"] = _circle("grey", 48)
     sets["Knob"] = _circle("card", 64)

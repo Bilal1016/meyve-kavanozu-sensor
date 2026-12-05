@@ -183,6 +183,20 @@
       ]
     },
     {
+      "name": "ShakeFaceOff",
+      "ppu": 200,
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
       "name": "Dot_yellow",
       "ppu": 200,
       "border": [
