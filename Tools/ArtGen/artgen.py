@@ -7,6 +7,7 @@ Kullanım (Tools/ArtGen klasöründe, sanal ortamla):
     .venv\\Scripts\\python artgen.py fx              # efekt dokuları (damla, leke, yıldız, halka, ışık, konfeti)
     .venv\\Scripts\\python artgen.py fruits          # meyveler: source/fruits → işlem → Art/Fruits
     .venv\\Scripts\\python artgen.py fruits-preview  # meyve işleminin önce/sonra karşılaştırması (out/)
+    .venv\\Scripts\\python artgen.py ui-preview      # UI stil + font karşılaştırması (docs/screenshots/faz4)
 Renk ve stil ayarları style.toml'dadır. Jar/Background klasörlerine Unity'nin 9-slice/ppu bilgisi
 için slices.json yazılır (ArtImportPostprocessor okur).
 
@@ -28,7 +29,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from gen import background, eyes, fx, jar, sheets, thicken  # noqa: E402
+from gen import background, eyes, fx, jar, sheets, thicken, ui_preview  # noqa: E402
 
 SOURCE_FRUITS = os.path.join(HERE, "source", "fruits")
 
@@ -137,12 +138,23 @@ def cmd_fruits_preview(cfg):
     print("yazıldı:", p)
 
 
+def cmd_ui_preview(cfg):
+    """Faz 4 UI stil karşılaştırması: 3 varyant, HUD maketleri, font adayları (fonts_trial/)."""
+    sheet = ui_preview.build(cfg)
+    d = os.path.normpath(os.path.join(HERE, "..", "..", "docs", "screenshots", "faz4"))
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "ui_stil_karsilastirma.png")
+    sheet.convert("RGB").save(p, optimize=True)
+    print("yazıldı:", p)
+
+
 COMMANDS = {
     "jar": lambda cfg: write_set(cfg, "Jar", jar.ALL),
     "bg": lambda cfg: write_set(cfg, "Background", background.ALL),
     "fx": lambda cfg: write_set(cfg, "FX", fx.ALL),
     "fruits": cmd_fruits,
     "fruits-preview": cmd_fruits_preview,
+    "ui-preview": cmd_ui_preview,
 }
 
 
@@ -152,7 +164,7 @@ def main():
     args = ap.parse_args()
     cfg = load_cfg()
     t0 = time.time()
-    names = [c for c in COMMANDS if c != "fruits-preview"] if args.command == "all" else [args.command]
+    names = [c for c in COMMANDS if not c.endswith("preview")] if args.command == "all" else [args.command]
     for n in names:
         print(f"[{n}]")
         COMMANDS[n](cfg)

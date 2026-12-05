@@ -70,3 +70,58 @@ source = "Armut"
 source_eyes = [[187, 294], [324, 294]]   # armut göz merkezleri (yaklaşık; halka ölçülerek düzeltilir)
 target_eyes = [[180.4, 263.5], [331.2, 263.5]]  # kirazın eski göz noktaları
 scale = 1.14
+
+# ---------------- Arayüz (python artgen.py ui-preview / ui) ----------------
+# Ölçüler 1080x1920 referans ekran pikseli. Her renk: [dolgu, gölge tonu].
+[ui.colors]
+green = ["#8BD95B", "#5DB443"]
+orange = ["#FFBA4F", "#F08C2F"]
+coral = ["#FF8A8A", "#E5586A"]
+blue = ["#7ED3F2", "#4AA9D8"]
+yellow = ["#FFD84D", "#F0B428"]
+cream = ["#FFF6E6", "#F6DEC0"]
+card = ["#FFFDF8", "#F2E2CA"]
+track = ["#EEDDC6", "#DCC4A8"]
+grey = ["#DCD2C8", "#BBAEA2"]
+
+# Varyantlar: A şeker (gradyan + 3B alt kenar + geniş parlama), B düz (meyve kuralı: düz dolgu + tek
+# gölge tonu), C tombul (kalın kontur, hap biçimi, alt gölge). Oranlar kutu yüksekliğine göre.
+[ui.variants.A]
+title = "A – Şeker"
+outline = 5.0
+radius = 0.34
+lip = 0.11
+gradient = true
+shade_band = 0.0
+gloss = "strip"
+drop_shadow = 0.0
+
+[ui.variants.B]
+title = "B – Düz (meyve kuralı)"
+outline = 5.0
+radius = 0.30
+lip = 0.0
+gradient = false
+shade_band = 0.20
+gloss = "dot"
+drop_shadow = 0.0
+
+[ui.variants.C]
+title = "C – Tombul"
+outline = 8.0
+radius = 0.50
+lip = 0.08
+gradient = false
+shade_band = 0.16
+gloss = "dot"
+drop_shadow = 0.07
+
+[ui.fonts]
+# Karşılaştırma için adaylar: [dosya (fonts_trial/), görünen ad, kalınlık (değişken fontlarda)]
+candidates = [
+  ["Fredoka.ttf", "Fredoka SemiBold", 600],
+  ["Baloo2.ttf", "Baloo 2 ExtraBold", 800],
+  ["Nunito.ttf", "Nunito Black", 900],
+  ["LilitaOne.ttf", "Lilita One", 0],
+]
+kit_font = 1   # karşılaştırmada UI kiti yazıları için aday sırası (Baloo 2)
