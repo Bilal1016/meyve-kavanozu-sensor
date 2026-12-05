@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -6,11 +7,10 @@ using UnityEngine;
 namespace MeyveKavanozu.EditorTools
 {
     // Tools > Build > Android Dev APK: cihaz testi için development build (debug paneli dahil).
-    // Faz 2: yalnızca Game sahnesi (Boot/MainMenu Faz 4'te dolacak). ProjectSettings değiştirilmez.
+    // Sahneler Build Settings'ten (Boot → MainMenu → Game; SceneBuilder yazar). ProjectSettings değiştirilmez.
     public static class AndroidDevBuild
     {
         public const string OutputPath = "Builds/Android/MeyveKavanozu-dev.apk";
-        const string GameScene = "Assets/_Project/Scenes/Game.unity";
 
         [MenuItem("Tools/Build/Android Dev APK")]
         public static void BuildMenu() => Build();
@@ -22,12 +22,14 @@ namespace MeyveKavanozu.EditorTools
 
         public static string Build(bool clean = false)
         {
+            var scenes = EditorBuildSettings.scenes.Where(sc => sc.enabled).Select(sc => sc.path).ToArray();
+            if (scenes.Length == 0) return "Build Settings'te sahne yok (Tools > Build > Scenes).";
             Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
             EditorUserBuildSettings.buildAppBundle = false; // APK (adb install için)
 
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { GameScene },
+                scenes = scenes,
                 locationPathName = OutputPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,

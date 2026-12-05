@@ -14,7 +14,7 @@ namespace MeyveKavanozu.EditorTools
         public const string SceneFolder = "Assets/_Project/Scenes";
         public static readonly string[] SceneNames = { "Boot", "MainMenu", "Game" };
 
-        // Arka plan rengi: geçici, Faz 3'te gradyan arka planla değişecek.
+        // Kamera temizleme rengi (arka plan gradyanı her şeyi kaplar; yalnızca yedek).
         static readonly Color Background = new Color(1f, 0.93f, 0.85f);
 
         [MenuItem("Tools/Build/Scenes (Boot, MainMenu, Game)")]
@@ -22,11 +22,11 @@ namespace MeyveKavanozu.EditorTools
         {
             // Not: diyalog açmaz (CLI'dan da çağrılabilsin); açık sahnedeki kaydedilmemiş değişiklikler atılır.
             ProjectSetup.CreateFolders();
-            foreach (var name in SceneNames)
-            {
-                if (name == "Game") GameSceneBuilder.BuildGameScene(); // Game sahnesinin tam kurulumu
-                else BuildScene(name);
-            }
+            UiArtInstaller.Install();          // UI atlas, font, tema (tekrar çalıştırılabilir)
+            CreditsExporter.Export();
+            MenuSceneBuilder.BuildBoot();
+            MenuSceneBuilder.BuildMainMenu();
+            GameSceneBuilder.BuildGameScene();
 
             EditorBuildSettings.scenes = SceneNames
                 .Select(n => new EditorBuildSettingsScene($"{SceneFolder}/{n}.unity", true))
@@ -34,19 +34,6 @@ namespace MeyveKavanozu.EditorTools
 
             EditorSceneManager.OpenScene($"{SceneFolder}/{SceneNames[0]}.unity");
             Debug.Log("[SceneBuilder] Sahneler üretildi ve Build Settings'e eklendi.");
-        }
-
-        static void BuildScene(string sceneName)
-        {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            CreateCamera();
-            CreateGlobalLight();
-
-            if (sceneName == "Boot")
-                new GameObject("Bootstrap"); // Faz 4'te açılış/logo akışı buraya bağlanacak
-
-            EditorSceneManager.SaveScene(scene, $"{SceneFolder}/{sceneName}.unity");
         }
 
         internal static GameObject CreateCamera()

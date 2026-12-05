@@ -69,16 +69,7 @@ namespace MeyveKavanozu.EditorTools
             var jar = new GameObject("Jar").AddComponent<Jar>();
             jar.Build(config, square, LoadJarArt(config));
 
-            // Arka plan: gradyan + bokeh (paralaks). Kameradan bağımsız nesne; kamerayı izler.
-            var bg = new GameObject("Background").AddComponent<BackgroundParallax>();
-            var bgGrad = new GameObject("Gradient").AddComponent<SpriteRenderer>();
-            bgGrad.transform.SetParent(bg.transform, false);
-            bgGrad.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/BgGradient.png");
-            bgGrad.sortingOrder = -100;
-            Set(bg, "config", config);
-            Set(bg, "cam", camGo.GetComponent<Camera>());
-            Set(bg, "gradient", bgGrad);
-            Set(bg, "bokehSprite", AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/Bokeh.png"));
+            BuildBackground(config, camGo.GetComponent<Camera>());
 
             var fruitPrefab = BuildFruitPrefab(circle);
 
@@ -103,6 +94,7 @@ namespace MeyveKavanozu.EditorTools
             Set(score, "config", config);
             Set(score, "mergeSystem", merges);
             Set(score, "game", game);
+            Set(score, "dropper", dropper);
             Set(overflow, "config", config);
             Set(overflow, "game", game);
             Set(overflow, "factory", factory);
@@ -151,8 +143,9 @@ namespace MeyveKavanozu.EditorTools
             Set(fx, "splatSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Splat.png"));
             Set(fx, "ringSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Ring.png"));
             Set(fx, "glowSprite", AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "Glow.png"));
-            Set(fx, "font", TMP_Settings.defaultFontAsset);
-            Set(fx, "scoreMaterial", EnsureScoreMaterial(TMP_Settings.defaultFontAsset));
+            var uiFont = UiArtInstaller.Theme.font;   // Baloo 2 (Tools > Build > UI Art)
+            Set(fx, "font", uiFont);
+            Set(fx, "scoreMaterial", EnsureScoreMaterial(uiFont));
 
             // Sallama itkisi görselleri (hız çizgileri + duvar parıltısı)
             var impulseFx = fx.gameObject.AddComponent<ShakeImpulseEffects>();
@@ -168,13 +161,33 @@ namespace MeyveKavanozu.EditorTools
             var edgeH = AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "EdgeGlowH.png");
             var edgeV = AssetDatabase.LoadAssetAtPath<Sprite>(fxDir + "EdgeGlowV.png");
 
-            GameUIBuilder.Build(game, score, dropper, quests, shake, chain, circle, square, vignette, config, edgeH, edgeV);
+            GameUIBuilder.Build(new GameUIBuilder.Refs
+            {
+                game = game, score = score, dropper = dropper, quests = quests, shake = shake, sensors = sensors,
+                chain = chain, config = config, cam = camGo.GetComponent<Camera>(),
+                circle = circle, vignette = vignette, edgeH = edgeH, edgeV = edgeV
+            });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[GameSceneBuilder] Game sahnesi üretildi.");
         }
 
         // ---------- Görseller (ArtGen çıktısı) ----------
+
+        // Arka plan: gradyan + bokeh (paralaks). Kameradan bağımsız nesne; kamerayı izler. (Menü sahneleri de kullanır.)
+        internal static BackgroundParallax BuildBackground(GameConfig config, Camera cam)
+        {
+            var bg = new GameObject("Background").AddComponent<BackgroundParallax>();
+            var bgGrad = new GameObject("Gradient").AddComponent<SpriteRenderer>();
+            bgGrad.transform.SetParent(bg.transform, false);
+            bgGrad.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/BgGradient.png");
+            bgGrad.sortingOrder = -100;
+            Set(bg, "config", config);
+            Set(bg, "cam", cam);
+            Set(bg, "gradient", bgGrad);
+            Set(bg, "bokehSprite", AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/Background/Bokeh.png"));
+            return bg;
+        }
 
         const string ArtFolder = ProjectRoot + "/Art";
 
@@ -209,6 +222,12 @@ namespace MeyveKavanozu.EditorTools
                 mat = new Material(font.material) { name = "ScorePopup" };
                 AssetDatabase.CreateAsset(mat, path);
             }
+            // Font değişirse (Faz 4: Baloo 2) atlas ve gölgelendirici fonttan yeniden alınır.
+            mat.shader = Shader.Find("TextMeshPro/Mobile/Distance Field");
+            mat.SetTexture(ShaderUtilities.ID_MainTex, font.atlasTexture);
+            mat.SetFloat(ShaderUtilities.ID_TextureWidth, font.atlasWidth);
+            mat.SetFloat(ShaderUtilities.ID_TextureHeight, font.atlasHeight);
+            mat.SetFloat(ShaderUtilities.ID_GradientScale, font.atlasPadding + 1);
             var outline = new Color(78f / 255f, 50f / 255f, 38f / 255f, 1f);
             mat.SetFloat(ShaderUtilities.ID_FaceDilate, 0.2f);
             mat.EnableKeyword(ShaderUtilities.Keyword_Outline); // mobil SDF gölgelendiricide kontur anahtarla açılır
@@ -250,7 +269,7 @@ namespace MeyveKavanozu.EditorTools
 
         // ---------- Veri ----------
 
-        static GameConfig EnsureConfig()
+        internal static GameConfig EnsureConfig()
         {
             var cfg = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
             if (cfg != null) return cfg; // elle yapılan ayarların üzerine yazma
@@ -259,7 +278,7 @@ namespace MeyveKavanozu.EditorTools
             return cfg;
         }
 
-        static FruitChain EnsureChain()
+        internal static FruitChain EnsureChain()
         {
             var defs = new FruitDefinition[FruitTable.Length];
             for (int i = 0; i < FruitTable.Length; i++)
@@ -345,7 +364,7 @@ namespace MeyveKavanozu.EditorTools
             var labelGo = new GameObject("Label");
             labelGo.transform.SetParent(go.transform, false);
             var tmp = labelGo.AddComponent<TextMeshPro>();
-            tmp.font = TMP_Settings.defaultFontAsset;
+            tmp.font = UiArtInstaller.Theme.font; // tüm yazılar Baloo 2 (LiberationSans yedek atlası kirlenmesin)
             tmp.text = "0";
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;
