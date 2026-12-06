@@ -37,8 +37,8 @@
 <size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
 • <b>Meyve bırakma: impactSoft_medium_000.ogg</b>
 <size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
-• <b>Karpuz patlaması: jingles_STEEL10.ogg</b>
-<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Karpuz patlaması: impactPunch_heavy_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
 • <b>Buton: click_002.ogg</b>
 <size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
 • <b>Panel açılışı: impactSoft_medium_000.ogg</b>

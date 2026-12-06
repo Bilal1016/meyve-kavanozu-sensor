@@ -48,7 +48,7 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Müzik (döngü): ChillMenu_Loopable.ogg | Not Jam Music Pack: https://not-jam.itch.io/not-jam-music-pack | CC0 1.0 | `Audio/Music/Music_01.ogg` |
 | Birleşme: bong_001.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Merge_01.ogg` |
 | Meyve bırakma: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/Drop_01.ogg` |
-| Karpuz patlaması: jingles_STEEL10.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/WatermelonPop_01.ogg` |
+| Karpuz patlaması: impactPunch_heavy_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/WatermelonPop_01.ogg` |
 | Buton: click_002.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Button_01.ogg` |
 | Panel açılışı: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/PanelOpen_01.ogg` |
 | Panel kapanışı: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/PanelClose_01.ogg` |
