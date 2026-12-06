@@ -9,6 +9,7 @@ Kullanım (Tools/ArtGen klasöründe, sanal ortamla):
     .venv\\Scripts\\python artgen.py fruits-preview  # meyve işleminin önce/sonra karşılaştırması (out/)
     .venv\\Scripts\\python artgen.py ui              # arayüz kiti (seçili varyant): butonlar, paneller, ikonlar → Art/UI
     .venv\\Scripts\\python artgen.py icon-preview    # uygulama ikonu varyantları (docs/screenshots/faz5)
+Seçili ikon (style.toml [icon] selected) "icon" komutuyla Art/Icon ve docs/store altına yazılır.
     .venv\\Scripts\\python artgen.py ui-preview      # UI stil + font karşılaştırması (docs/screenshots/faz4)
 Renk ve stil ayarları style.toml'dadır. Jar/Background klasörlerine Unity'nin 9-slice/ppu bilgisi
 için slices.json yazılır (ArtImportPostprocessor okur).
@@ -140,6 +141,11 @@ def cmd_fruits_preview(cfg):
     print("yazıldı:", p)
 
 
+def cmd_icon(cfg):
+    store = os.path.normpath(os.path.join(HERE, "..", "..", "docs", "store"))
+    icon.export(cfg, art_dir(cfg, "Icon"), store)
+
+
 def cmd_icon_preview(cfg):
     """Uygulama ikonu varyantları: tam kare, daire/squircle maske ve küçük boylar."""
     d = os.path.normpath(os.path.join(HERE, "..", "..", "docs", "screenshots", "faz5"))
@@ -169,6 +175,7 @@ COMMANDS = {
     "fruits": cmd_fruits,
     "ui": lambda cfg: write_set(cfg, "UI", ui.production_set(cfg)),
     "fruits-preview": cmd_fruits_preview,
+    "icon": cmd_icon,
     "ui-preview": cmd_ui_preview,
     "icon-preview": cmd_icon_preview,
 }

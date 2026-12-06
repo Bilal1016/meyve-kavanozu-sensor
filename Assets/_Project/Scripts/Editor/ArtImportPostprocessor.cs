@@ -14,10 +14,21 @@ namespace MeyveKavanozu.EditorTools
         // ArtGen'in ürettiği klasörler: her birinde ppu/9-slice bilgisi için slices.json var.
         static readonly string[] GeneratedDirs = { ArtDir + "Jar/", ArtDir + "Background/", ArtDir + "FX/", ArtDir + "UI/" };
 
-        public override uint GetVersion() => 4; // 4: Art/UI (Faz 4)
+        public override uint GetVersion() => 5; // 5: Art/Icon (Faz 5)
 
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith(ArtDir + "Icon/"))
+            {
+                // Uygulama ikonu: kaynak olduğu gibi (sıkıştırma ve yeniden boyutlama yok).
+                var icon = (TextureImporter)assetImporter;
+                icon.textureType = TextureImporterType.Default;
+                icon.npotScale = TextureImporterNPOTScale.None;
+                icon.mipmapEnabled = false;
+                icon.alphaIsTransparency = true;
+                icon.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (assetPath.StartsWith(FruitsDir))
             {
                 ConfigureFruit((TextureImporter)assetImporter);

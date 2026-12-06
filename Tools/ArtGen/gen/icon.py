@@ -137,9 +137,9 @@ def _rays(bg):
 
 
 def _pear_close(cfg):
-    """Yakın plan: hafif eğik, kareyi dolduran armut."""
+    """Yakın plan (seçilen): hafif eğik, büyük armut."""
     fg = _layer()
-    _place(fg, _fruit("Armut", 58, -10), 54, 55)
+    _place(fg, _fruit("Armut", 51, -10), 54, 54.5)  # tamamı 66 birimlik güvenli dairede
     return fg
 
 
@@ -218,6 +218,25 @@ def _clip(img, radius_ratio):
     out = img.copy()
     out.putalpha(mask.resize(img.size, Image.LANCZOS))
     return out
+
+
+def export(cfg, art_dir, store_dir):
+    """Seçilen varyant: Android adaptive/round/legacy, iOS ve varsayılan 1024, Play Store 512."""
+    key = cfg["icon"]["selected"]
+    bg, fg = layers(cfg, key)
+    full = masked(cfg, key)
+    os.makedirs(store_dir, exist_ok=True)
+    out = {
+        "AdaptiveBackground": bg.resize((432, 432), Image.LANCZOS).convert("RGB"),
+        "AdaptiveForeground": fg.resize((432, 432), Image.LANCZOS),
+        "Round": _clip(full.resize((192, 192), Image.LANCZOS), 0.5),
+        "Legacy": _clip(full.resize((192, 192), Image.LANCZOS), 0.18),
+        "Icon1024": full.convert("RGB"),  # iOS alfa kabul etmez
+    }
+    for name, img in out.items():
+        img.save(os.path.join(art_dir, name + ".png"), optimize=True)
+        print(f"  Icon/{name}.png  {img.size[0]}x{img.size[1]} {img.mode}")
+    full.resize((512, 512), Image.LANCZOS).save(os.path.join(store_dir, "play_icon_512.png"), optimize=True)
 
 
 def preview(cfg):
