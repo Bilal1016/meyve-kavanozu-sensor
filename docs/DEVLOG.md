@@ -246,3 +246,43 @@ Stil karşılaştırması, meyve tablosu, küçük meyve denemeleri ve çizgi ka
 - Sesler `UiSignals`'a bağlanacak (buton, panel, skor sayacı, yeni rekor, görev, hak, sallama, öğretici). Müzik/efekt kaydırıcıları şimdilik yalnızca kaydediliyor.
 - Kalibrasyon gerçek cihazda denenmeli (Editor'da yalnızca simülasyon).
 - Ana menüde Android geri tuşu, ayarlarda dil seçimi yok.
+
+---
+
+## Faz 5 – Ses ve cila (6 Aralık 2026)
+
+### Yapılanlar
+- **Ses sistemi:** `Audio/Main.mixer` (Master → Music, SFX), `AudioManager` (yalnızca `UiSignals` dinler), `AudioLibrary` (olay → klip, düzey, perde, bekleme, öncelik), `Tools > Build > Audio`. Yeni sinyaller: bırakma, birleşme (seviye), karpuz, sarsma itkisi, duraklatma, ses düzeyi.
+- **Sesler:** hepsi CC0 (Kenney Interface/Impact/Digital Audio/Music Jingles; müzik Not Jam "ChillMenu"). Adaylar `Tools/AudioCandidates` (git dışı) içinde tek sayfadan dinlenip proje sahibi tarafından seçildi. Dosya listesi `CREDITS.md`'de.
+- **Uygulama ikonu:** `artgen.py icon-preview` ile A–I varyantları; seçilen E (yakın plan armut, biraz küçültülmüş). Android adaptive/round/legacy, 1024 varsayılan ikon (iOS boyutlarını Unity üretir), Play Store 512 (`docs/store`). `Tools > Build > App Icons`.
+- **Cila (seçilen 4 madde):** menüde süzülen meyveler logoya yaklaşınca solar; Lisanslar ekranında geliştirici notları gizli ve yazılar büyük; görev ilerleme yazısı koyu.
+
+### Teknik kararlar
+- **AudioManager `Resources`'tan kendini kurar** ve `DontDestroyOnLoad`: müzik sahne geçişinde kesilmez, Editor'da hangi sahne açılırsa açılsın ses çalışır.
+- **Eşzamanlı ses sınırı saf C#** (`VoiceLimiter`): 8 kanal, olay başına bekleme ve üst sınır; doluysa en düşük öncelikli (eşitse en eski) ses kesilir.
+- **Birleşme perdesi** seviye başına 1 yarım ses yükselir (`2^(n/12)`): tek klip yeter.
+- **Duraklatmada müzik −10 dB**, `Time.timeScale = 0` olduğundan unscaled zamanla.
+- **İçe aktarma:** efektler mono + ADPCM + Decompress On Load; müzik Vorbis + Streaming.
+- **Mixer üretimi:** Unity'nin açık API'si yok; `AudioInstaller` Editor'un iç `AudioMixerController` sınıfını reflection ile kullanır (Unity sürümü değişirse kontrol edilmeli).
+
+### Performans (yalnızca Editor; telefon bağlı değildi)
+Senaryo: kavanoza 70 meyve, ardından 70 meyve daha + simüle sallama.
+
+| Ölçüm | Dolu kavanoz | Sallama |
+|---|---|---|
+| Draw call | 79–84 | 99–105 |
+| SetPass | 16 | 18 |
+| Ana iş parçacığı (Editor, ort.) | ≈8,6 ms | ≈8,8 ms |
+
+- **Bulunan:** birleşme anında "+puan" TextMeshPro nesneleri oyun sırasında yaratılıyor/yok ediliyordu; sallama her karede PlayerPrefs okuyordu.
+- **Düzeltme:** meyve, darbe, yazı ve hız çizgisi havuzları sahne açılışında dolduruluyor (`PoolPrewarm`); hassasiyet ve kalibrasyon moda girişte okunuyor.
+- **Sonuç:** dolu kavanozda kayda değer GC ayırması yalnızca dev debug panelinden (IMGUI, ≈460 B/kare). Aşırı yük anında hâlâ birkaç yazı yaratılabiliyor (aynı anda 40'tan fazla birleşme). Burst JIT ayırmaları Editor'a özgü.
+- **Doğrulanmadı:** telefonda 60 FPS, ses ve ikon görünümü (Faz 6).
+
+### Karşılaşılan sorunlar
+- Mixer görünümüne grup ekleyen iç çağrı yeni mixer'da hata verdi; görünüm dizisi doğrudan yazıldı.
+- kenney.nl otomatik indirmeyi reddetti (403); paketleri proje sahibi indirdi. OpenGameArt da reddettiği için oradan aday alınmadı.
+- Android build, `ProjectSettings`/`UnityConnectSettings`'e geçici satırlar ekledi; geri alındı.
+
+### Açık kalan cila gözlemleri
+Seçilmeyen maddeler: soluk gri açıklamalar; öğretici/oyun sonunda elde tutulan meyvenin görünmesi; sallama kapağının "En iyi" satırına yaklaşması; uzun ekranlarda kavanoz altındaki boşluk. Ayrıca büyük bir meyve elde tutulurken "En iyi" satırının üstüne biniyor.

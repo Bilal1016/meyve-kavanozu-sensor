@@ -44,3 +44,6 @@ Tüm renkler ve ölçüler **`style.toml`** dosyasında:
 - `gen/sheets.py` — önizleme tabloları.
 - `source/fruits/` — proje sahibinin orijinal meyve görselleri (değiştirilmez).
 - `out/` — önizlemeler (git'e girmez).
+
+## Uygulama ikonu
+`python artgen.py icon-preview` varyantları, `python artgen.py icon` seçili ikonu (`style.toml [icon] selected`) üretir.

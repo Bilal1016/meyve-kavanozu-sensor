@@ -154,9 +154,19 @@ namespace MeyveKavanozu.Tests
         public void CodeBlockKeptVerbatimInSmallerSize()
         {
             var s = CreditsFormatter.ToRichText("```\nMIT License\n\nCopyright (c) 2023\n```");
-            StringAssert.Contains("<size=70%>MIT License", s);
+            StringAssert.Contains("<size=80%>MIT License", s);
             StringAssert.Contains("Copyright (c) 2023", s);
             StringAssert.Contains("</size>", s);
+        }
+
+        [Test]
+        public void HiddenBlocksAndNoteColumnAreNotShown()
+        {
+            var md = "<!-- gizli -->\nİç not\n<!-- /gizli -->\n| Ad | Lisans | Not |\n|--|--|--|\n| X | MIT | geliştirici |";
+            var s = CreditsFormatter.ToRichText(md);
+            StringAssert.DoesNotContain("İç not", s);
+            StringAssert.DoesNotContain("geliştirici", s);
+            StringAssert.Contains("MIT", s);
         }
 
         [Test]

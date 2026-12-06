@@ -1,56 +1,76 @@
-<size=150%><b>CREDITS — Üçüncü taraf varlıklar ve paketler</b></size>
-
-Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücretsiz lisanslar. Her yeni varlık/paket buraya eklenir.
-
 <size=125%><b>Kod kütüphaneleri ve paketler</b></size>
 
 • <b>LitMotion</b>
-<size=80%>2.0.2 · https://github.com/annulusgames/LitMotion · MIT (© 2023 Yusuke Nakada) · Tween/animasyon. Tam lisans metni aşağıda.</size>
+<size=92%>2.0.2 · https://github.com/annulusgames/LitMotion · MIT (© 2023 Yusuke Nakada)</size>
 • <b>Burst / Collections / Mathematics</b>
-<size=80%>1.8.30 / 2.6.8 / 1.3.3 · Unity paketleri (LitMotion bağımlılığı) · Unity Companion License · Unity'nin kendi paketleri</size>
+<size=92%>1.8.30 / 2.6.8 / 1.3.3 · Unity paketleri (LitMotion bağımlılığı) · Unity Companion License</size>
 • <b>TextMeshPro (com.unity.ugui içinde)</b>
-<size=80%>2.0.0 · https://docs.unity3d.com/Packages/com.unity.ugui@2.0 · Unity Companion License · Unity'nin kendi paketi</size>
+<size=92%>2.0.0 · https://docs.unity3d.com/Packages/com.unity.ugui@2.0 · Unity Companion License</size>
 • <b>Input System</b>
-<size=80%>1.20.0 · https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20 · Unity Companion License · Unity'nin kendi paketi</size>
-• <b>Unity Pipeline (com.unity.pipeline)</b>
-<size=80%>1.0.1 · Unity CLI ile kuruldu · Unity Companion License · Yalnızca Editor; CLI'nin Editor'u sürmesi için</size>
-
-<size=125%><b>Araçlar (yalnızca geliştirme; oyuna/APK'ya girmez)</b></size>
-
-• <b>Python</b>
-<size=80%>3.13.17 · https://www.python.org · PSF License 2.0 · ArtGen görsel üretim betikleri</size>
-• <b>NumPy</b>
-<size=80%>2.5.5 · https://numpy.org · BSD-3-Clause (paket içi bileşenler: 0BSD, MIT, Zlib, CC0-1.0) · Piksel matematiği</size>
-• <b>Pillow</b>
-<size=80%>13.0.0 · https://python-pillow.org · MIT-CMU (HPND) · PNG okuma/yazma, ölçekleme, bulanıklaştırma</size>
+<size=92%>1.20.0 · https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20 · Unity Companion License</size>
 
 <size=125%><b>Fontlar</b></size>
 
 • <b>Baloo 2 ExtraBold</b>
-<size=80%>https://github.com/yanone/Baloo2-Variable (Google Fonts'taki Baloo 2'nin kaynak deposu; tasarım: https://github.com/EkType/Baloo2) · SIL Open Font License 1.1 (© 2019 The Baloo 2 Project Authors) · Oyunun tüm yazıları. Statik TMP atlası (Türkçe karakterler dahil). Tam lisans metni aşağıda ve Assets/_Project/Fonts/Baloo2-OFL.txt.</size>
+<size=92%>https://github.com/yanone/Baloo2-Variable (Google Fonts'taki Baloo 2'nin kaynak deposu; tasarım: https://github.com/EkType/Baloo2) · SIL Open Font License 1.1 (© 2019 The Baloo 2 Project Authors)</size>
 • <b>Liberation Sans (TMP Essential Resources)</b>
-<size=80%>Unity TextMeshPro · SIL Open Font License 1.1 · TMP varsayılan fontu; oyunda kullanılmıyor (TMP paketiyle gelir)</size>
+<size=92%>Unity TextMeshPro · SIL Open Font License 1.1</size>
 
 <size=125%><b>Görseller</b></size>
 
 • <b>Meyve görselleri (11 adet, Art/Fruits/)</b>
-<size=80%>Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) · Proje sahibine ait, telifsiz · Kawaii set; 512 px PNG. Orijinaller Tools/ArtGen/source/fruits. Kiraz, çilek, üzüm, portakal, elmada çizgiler ArtGen ile kalınlaştırıldı; kiraza armudun gözü kondu.</size>
+<size=92%>Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) · Proje sahibine ait, telifsiz</size>
 • <b>Kavanoz, kapak, kırmızı çizgi, arka plan (Art/Jar, Art/Background)</b>
-<size=80%>Kendi betiğimiz Tools/ArtGen ile üretildi · Projeye ait, orijinal · Faz 3</size>
+<size=92%>Proje için üretildi · Projeye ait, orijinal</size>
 • <b>Efekt dokuları (Art/FX: damla, leke, yıldız, halka, ışık, konfeti, vinyet, kenar parlaması, hız çizgisi)</b>
-<size=80%>Kendi betiğimiz Tools/ArtGen ile üretildi · Projeye ait, orijinal · Faz 3</size>
+<size=92%>Proje için üretildi · Projeye ait, orijinal</size>
 • <b>Arayüz kiti (Art/UI: butonlar, paneller, kartlar, kurdele, çubuklar, ikonlar, logo, telefon)</b>
-<size=80%>Kendi betiğimiz Tools/ArtGen ile üretildi · Projeye ait, orijinal · Faz 4</size>
+<size=92%>Proje için üretildi · Projeye ait, orijinal</size>
+• <b>Uygulama ikonu (Art/Icon)</b>
+<size=92%>Proje için üretildi (proje sahibinin armut görselinden) · Projeye ait, orijinal</size>
 
 <size=125%><b>Sesler ve müzik</b></size>
 
-<size=125%><b>Lisans metinleri</b></size>
+• <b>Müzik (döngü): ChillMenu_Loopable.ogg</b>
+<size=92%>Not Jam Music Pack: https://not-jam.itch.io/not-jam-music-pack · CC0 1.0</size>
+• <b>Birleşme: bong_001.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Meyve bırakma: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
+• <b>Karpuz patlaması: jingles_STEEL10.ogg</b>
+<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Buton: click_002.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Panel açılışı: maximize_006.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Panel kapanışı: minimize_006.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Sahne geçişi: maximize_008.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Görev tamamlandı: jingles_STEEL00.ogg</b>
+<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Sallama hakkı: confirmation_004.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Sallama başlar: highUp.ogg</b>
+<size=92%>Kenney Digital Audio: https://kenney.nl/assets/digital-audio · CC0 1.0</size>
+• <b>Sallama itkisi: impactSoft_heavy_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
+• <b>Sallama biter: highDown.ogg</b>
+<size=92%>Kenney Digital Audio: https://kenney.nl/assets/digital-audio · CC0 1.0</size>
+• <b>Skor sayacı: tick_002.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Yeni rekor: jingles_SAX10.ogg</b>
+<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Oyun sonu: jingles_PIZZI03.ogg</b>
+<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Öğretici: bong_001.ogg</b>
+<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
 
-Ayarlar > Lisanslar ekranı bu bölümü gösterir.
+<size=125%><b>Lisans metinleri</b></size>
 
 <size=105%><b>LitMotion (MIT)</b></size>
 
-<size=70%>MIT License
+<size=80%>MIT License
 
 Copyright (c) 2023 Yusuke Nakada
 
@@ -75,7 +95,7 @@ SOFTWARE.
 
 <size=105%><b>Baloo 2 (SIL Open Font License 1.1)</b></size>
 
-<size=70%>Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+<size=80%>Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

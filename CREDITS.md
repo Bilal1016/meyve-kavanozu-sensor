@@ -1,6 +1,8 @@
+<!-- gizli -->
 # CREDITS — Üçüncü taraf varlıklar ve paketler
 
 Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücretsiz lisanslar. Her yeni varlık/paket buraya eklenir.
+<!-- /gizli -->
 
 ## Kod kütüphaneleri ve paketler
 
@@ -10,8 +12,8 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Burst / Collections / Mathematics | 1.8.30 / 2.6.8 / 1.3.3 | Unity paketleri (LitMotion bağımlılığı) | Unity Companion License | Unity'nin kendi paketleri |
 | TextMeshPro (com.unity.ugui içinde) | 2.0.0 | https://docs.unity3d.com/Packages/com.unity.ugui@2.0 | Unity Companion License | Unity'nin kendi paketi |
 | Input System | 1.20.0 | https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20 | Unity Companion License | Unity'nin kendi paketi |
-| Unity Pipeline (com.unity.pipeline) | 1.0.1 | Unity CLI ile kuruldu | Unity Companion License | Yalnızca Editor; CLI'nin Editor'u sürmesi için |
 
+<!-- gizli -->
 ## Araçlar (yalnızca geliştirme; oyuna/APK'ya girmez)
 
 | Ad | Sürüm | Kaynak | Lisans | Not |
@@ -19,6 +21,8 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Python | 3.13.17 | https://www.python.org | PSF License 2.0 | ArtGen görsel üretim betikleri |
 | NumPy | 2.5.5 | https://numpy.org | BSD-3-Clause (paket içi bileşenler: 0BSD, MIT, Zlib, CC0-1.0) | Piksel matematiği |
 | Pillow | 13.0.0 | https://python-pillow.org | MIT-CMU (HPND) | PNG okuma/yazma, ölçekleme, bulanıklaştırma |
+| Unity Pipeline (com.unity.pipeline) | 1.0.1 | Unity CLI ile kuruldu | Unity Companion License | Yalnızca Editor; CLI'nin Editor'u sürmesi için |
+<!-- /gizli -->
 
 ## Fontlar
 
@@ -32,19 +36,38 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Ad | Kaynak | Lisans | Not |
 |----|--------|--------|-----|
 | Meyve görselleri (11 adet, `Art/Fruits/`) | Proje sahibinin kendi önceki çalışması (Claude yardımıyla üretildi) | Proje sahibine ait, telifsiz | Kawaii set; 512 px PNG. Orijinaller `Tools/ArtGen/source/fruits`. Kiraz, çilek, üzüm, portakal, elmada çizgiler ArtGen ile kalınlaştırıldı; kiraza armudun gözü kondu. |
-| Kavanoz, kapak, kırmızı çizgi, arka plan (`Art/Jar`, `Art/Background`) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 3 |
-| Efekt dokuları (`Art/FX`: damla, leke, yıldız, halka, ışık, konfeti, vinyet, kenar parlaması, hız çizgisi) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 3 |
-| Arayüz kiti (`Art/UI`: butonlar, paneller, kartlar, kurdele, çubuklar, ikonlar, logo, telefon) | Kendi betiğimiz `Tools/ArtGen` ile üretildi | Projeye ait, orijinal | Faz 4 |
+| Kavanoz, kapak, kırmızı çizgi, arka plan (`Art/Jar`, `Art/Background`) | Proje için üretildi | Projeye ait, orijinal | Faz 3 |
+| Efekt dokuları (`Art/FX`: damla, leke, yıldız, halka, ışık, konfeti, vinyet, kenar parlaması, hız çizgisi) | Proje için üretildi | Projeye ait, orijinal | Faz 3 |
+| Arayüz kiti (`Art/UI`: butonlar, paneller, kartlar, kurdele, çubuklar, ikonlar, logo, telefon) | Proje için üretildi | Projeye ait, orijinal | Faz 4 |
+| Uygulama ikonu (`Art/Icon`) | Proje için üretildi (proje sahibinin armut görselinden) | Projeye ait, orijinal | Faz 5 |
 
 ## Sesler ve müzik
 
 | Ad | Kaynak | Lisans | Not |
 |----|--------|--------|-----|
-| — | | | |
+| Müzik (döngü): ChillMenu_Loopable.ogg | Not Jam Music Pack: https://not-jam.itch.io/not-jam-music-pack | CC0 1.0 | `Audio/Music/Music_01.ogg` |
+| Birleşme: bong_001.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Merge_01.ogg` |
+| Meyve bırakma: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/Drop_01.ogg` |
+| Karpuz patlaması: jingles_STEEL10.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/WatermelonPop_01.ogg` |
+| Buton: click_002.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Button_01.ogg` |
+| Panel açılışı: maximize_006.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/PanelOpen_01.ogg` |
+| Panel kapanışı: minimize_006.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/PanelClose_01.ogg` |
+| Sahne geçişi: maximize_008.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Transition_01.ogg` |
+| Görev tamamlandı: jingles_STEEL00.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/Quest_01.ogg` |
+| Sallama hakkı: confirmation_004.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Charge_01.ogg` |
+| Sallama başlar: highUp.ogg | Kenney Digital Audio: https://kenney.nl/assets/digital-audio | CC0 1.0 | `Audio/SFX/ShakeStart_01.ogg` |
+| Sallama itkisi: impactSoft_heavy_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/ShakeImpulse_01.ogg` |
+| Sallama biter: highDown.ogg | Kenney Digital Audio: https://kenney.nl/assets/digital-audio | CC0 1.0 | `Audio/SFX/ShakeEnd_01.ogg` |
+| Skor sayacı: tick_002.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/ScoreTick_01.ogg` |
+| Yeni rekor: jingles_SAX10.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/NewBest_01.ogg` |
+| Oyun sonu: jingles_PIZZI03.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/GameOver_01.ogg` |
+| Öğretici: bong_001.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Tutorial_01.ogg` |
 
 ## Lisans metinleri
 
-Ayarlar > Lisanslar ekranı bu bölümü gösterir.
+<!-- gizli -->
+Ayarlar > Lisanslar ekranı bu dosyadan üretilir; "gizli" bloklar ve "Not" sütunları oyunda gösterilmez.
+<!-- /gizli -->
 
 ### LitMotion (MIT)
 

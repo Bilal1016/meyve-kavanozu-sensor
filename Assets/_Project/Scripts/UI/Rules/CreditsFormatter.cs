@@ -7,6 +7,7 @@ namespace MeyveKavanozu.UI
     // CREDITS.md → TextMeshPro zengin metni (Ayarlar > Lisanslar ekranı).
     // Desteklenen Markdown: başlıklar (#, ##, ###), tablolar (satır başına "Ad — Lisans" + not),
     // kod blokları (lisans metinleri; olduğu gibi, küçük punto), **kalın**, `kod`, bağlantı adresleri.
+    // Oyuncuya gösterilmeyenler: "<!-- gizli -->" ... "<!-- /gizli -->" arası ve tablolardaki "Not" sütunu.
     // TMP etiketiyle karışmasın diye '<' kaçırılır.
     public static class CreditsFormatter
     {
@@ -14,17 +15,21 @@ namespace MeyveKavanozu.UI
         {
             var sb = new StringBuilder();
             var lines = markdown.Replace("\r\n", "\n").Split('\n');
-            bool inCode = false;
+            bool inCode = false, hidden = false;
             List<string> header = null;
 
             foreach (var raw in lines)
             {
                 string line = raw.TrimEnd();
 
+                if (line == HiddenStart) { hidden = true; continue; }
+                if (line == HiddenEnd) { hidden = false; continue; }
+                if (hidden) continue;
+
                 if (line.StartsWith("```"))
                 {
                     inCode = !inCode;
-                    sb.Append(inCode ? "<size=70%>" : "</size>\n");
+                    sb.Append(inCode ? "<size=80%>" : "</size>\n");
                     continue;
                 }
                 if (inCode)
@@ -38,7 +43,7 @@ namespace MeyveKavanozu.UI
                     var cells = SplitRow(line);
                     if (IsSeparator(cells)) continue;
                     if (header == null) { header = cells; continue; } // ilk satır başlık: atlanır
-                    sb.Append(TableRow(cells)).Append('\n');
+                    sb.Append(TableRow(cells, header.IndexOf("Not"))).Append('\n');
                     continue;
                 }
                 header = null;
@@ -53,17 +58,19 @@ namespace MeyveKavanozu.UI
             return Regex.Replace(sb.ToString(), "\n{3,}", "\n\n").Trim();
         }
 
-        // "| Ad | Sürüm | Kaynak | Lisans | Not |" → "• Ad — Lisans" + alt satırda kaynak/not (küçük).
-        static string TableRow(List<string> c)
+        // "| Ad | Sürüm | Kaynak | Lisans | Not |" → "• Ad" + alt satırda sürüm · kaynak · lisans.
+        public const string HiddenStart = "<!-- gizli -->", HiddenEnd = "<!-- /gizli -->";
+
+        static string TableRow(List<string> c, int noteColumn)
         {
             string name = c.Count > 0 ? c[0] : "";
             if (name.Length == 0 || name == "—") return "";
             var rest = new List<string>();
             for (int i = 1; i < c.Count; i++)
-                if (c[i].Length > 0 && c[i] != "—") rest.Add(c[i]);
+                if (i != noteColumn && c[i].Length > 0 && c[i] != "—") rest.Add(c[i]);
             var sb = new StringBuilder("• <b>").Append(Inline(name)).Append("</b>");
             if (rest.Count > 0)
-                sb.Append("\n<size=80%>").Append(Inline(string.Join(" · ", rest))).Append("</size>");
+                sb.Append("\n<size=92%>").Append(Inline(string.Join(" · ", rest))).Append("</size>");
             return sb.ToString();
         }
 

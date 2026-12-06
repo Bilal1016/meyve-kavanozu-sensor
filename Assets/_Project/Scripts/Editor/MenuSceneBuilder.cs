@@ -59,6 +59,10 @@ namespace MeyveKavanozu.EditorTools
             Set(floating, "chain", chain);
 
             var logo = BuildLogo(c.safe, new Vector2(0f, 330f), chain);
+            SetArray(floating, "keepClear", new Object[]
+            {
+                logo.transform.Find("Jar"), logo.transform.Find("Title")
+            });
 
             // En iyi skor rozeti
             var badge = Img(c.safe, "BestBadge", "Card", Center, new Vector2(0f, -170f), new Vector2(440f, 110f));

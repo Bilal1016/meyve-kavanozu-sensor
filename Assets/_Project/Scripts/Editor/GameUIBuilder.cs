@@ -168,7 +168,7 @@ namespace MeyveKavanozu.EditorTools
             fill.anchorMax = new Vector2(0.5f, 1f);
             fill.pivot = new Vector2(0f, 0.5f);
             fill.offsetMin = fill.offsetMax = Vector2.zero;
-            var progress = Text(bar, "Progress", "0/0", 28, TextStyle.Thin);
+            var progress = Text(bar, "Progress", "0/0", 32, TextStyle.Plain);
             Stretch(progress.rectTransform);
             progress.rectTransform.offsetMin = new Vector2(0f, 2f);
 

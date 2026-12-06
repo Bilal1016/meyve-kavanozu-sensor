@@ -75,7 +75,7 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - **UI kiti:** ArtGen ile üretilen B varyantı ("Düz": meyvelerle aynı kural — düz dolgu + tek gölge tonu + koyu kahverengi kontur, küçük parlama noktası; Kenney kullanılmadı). `python artgen.py ui` → `Art/UI` (9-slice buton/panel/kart/kurdele/çubuk, ikonlar, logo; 2x doku, ppu 200), renkler `style.toml [ui]`. Butonlar basınca küçülüp zıplar (`ButtonFeedback`).
 - **Font:** **Baloo 2 ExtraBold** (OFL; Fredoka ve Lilita One'da ğ ş İ Ğ Ş eksikti). TMP font asset'i **statik** atlas (`UiArtInstaller.Charset`: ASCII + Türkçe + birkaç işaret; yeni karakter gerekirse oraya eklenip `Tools > Build > UI Art` çalıştırılır). Materyaller: `Baloo2 Outline` (kalın kontur + gölge), `Thin Outline`, `Plain`. Tüm yazılar bu fontta (LiberationSans kullanılmaz; yedek atlası kirlenmesin).
 - **Animasyon:** LitMotion (MIT; PrimeTween lisansı MIT olmadığı için seçilmedi). Her ekran geçişi animasyonlu (scale-bounce, fade, slide). Skor sayarak artar. Birleşmede squash & stretch, meyve rengine göre meyve suyu parçacıkları, uçan "+puan" yazısı.
-- **Ses:** Kenney ses paketleri (CC0): pop, birleşme (seviye yükseldikçe perde yükselir), buton tıklaması, görev tamamlama jingle'ı. Müzik: CC0 döngü.
+- **Ses:** Kenney ses paketleri (CC0) + Not Jam "ChillMenu" döngüsü (CC0). Birleşmede seviye yükseldikçe perde yükselir. Seçimi proje sahibi yapar.
 
 ### Ekranlar
 1. **Boot/Splash:** logo animasyonu → ana menü.
@@ -97,6 +97,10 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - Sahneler: `Boot`, `MainMenu`, `Game`.
 - `GameManager` durum makinesi: `Menu`, `Playing`, `Paused`, `ShakeMode`, `GameOver`. Sistemler C# event'leriyle haberleşir; gereksiz singleton yok.
 - Veri: `FruitDefinition`, `FruitChain`, `QuestDefinition`, `GameConfig` (ayarlanabilir tüm sayılar burada).
+- **Ses:** `AudioManager` (`Resources/AudioLibrary`'den kendini kurar, `DontDestroyOnLoad`) yalnızca `UiSignals` dinler. Klipler `Audio/SFX/<Sfx adı>_NN.ogg`, müzik `Audio/Music`; atama `Tools > Build > Audio` (var olan düzey/perde ayarlarını korur). Saf kurallar `Scripts/Audio/Rules` (dB, perde, `VoiceLimiter`). Mixer `Audio/Main.mixer` (parametreler `MusicVolume`, `SfxVolume`). İçe aktarma `AudioImportPostprocessor`.
+- **Uygulama ikonu:** `artgen.py icon` (`style.toml [icon] selected = "E"`) → `Art/Icon`, `docs/store`; `Tools > Build > App Icons` PlayerSettings'e atar.
+- **Lisanslar ekranı:** `CREDITS.md`'de `<!-- gizli -->` blokları ve tabloların "Not" sütunu oyunda gösterilmez.
+- Havuzlar sahne açılışında doldurulur (`PoolPrewarm`); oyun sırasında nesne yaratma.
 - Kayıt: en iyi skor ve ayarlar PlayerPrefs'te (`SaveData`: müzik/efekt sesi, eğim hassasiyeti, `TiltOffsetDeg` kalibrasyonu, `ShakeTutorialSeen`).
 - Nesne havuzu: meyveler ve parçacıklar.
 - Fizik: Rigidbody2D Interpolate; küçük meyvelerde Continuous collision; kavanoz duvarları kalın BoxCollider2D; PhysicsMaterial2D (hafif sürtünme, az zıplama).
@@ -137,5 +141,5 @@ Hedef his: şeker gibi parlak, canlı, tombul ve zıplayan — profesyonel casua
 - [x] **Faz 2 – Görevler + sallama modu:** görev sistemi, sensör sağlayıcıları (gerçek + simüle), sallama modu, kapak, yerçekimi geçişleri; **ilk Android cihaz testi** ve eşik ayarı.
 - [x] **Faz 3 – Görsel üretim hattı:** ArtGen (Python), meyve seti + küçük meyvelerde çizgi kalınlaştırma, Fruit Art + atlas, kavanoz/kapak/kırmızı çizgi, arka plan + paralaks, birleşme efektleri, sallama vinyeti ve itki efekti.
 - [x] **Faz 4 – Arayüz:** ana menü, HUD, duraklatma, ayarlar, oyun sonu, sahne geçişleri, safe area, sallama öğreticisi.
-- [ ] **Faz 5 – Ses ve cila:** müzik/SFX, performans (60 FPS), nesne havuzu, son rötuşlar.
-- [ ] **Faz 6 – Cihaz testi:** Android build, farklı cihazlarda sensör ayarı (iOS eksen işaretleri doğrulanacak), hata düzeltme. Mağazaya ilk yüklemeden önce kalıcı paket adı (Android) ve Bundle ID (iOS) belirlenecek.
+- [x] **Faz 5 – Ses ve cila:** müzik/SFX, uygulama ikonu, performans (Editor ölçümü), nesne havuzu, seçilen rötuşlar.
+- [ ] **Faz 6 – Cihaz testi:** Android build, farklı cihazlarda sensör ayarı (iOS eksen işaretleri doğrulanacak), **telefonda 60 FPS, ses ve ikon kontrolü** (Faz 5'te cihaz bağlı değildi), hata düzeltme. Mağazaya ilk yüklemeden önce kalıcı paket adı (Android) ve Bundle ID (iOS) belirlenecek.

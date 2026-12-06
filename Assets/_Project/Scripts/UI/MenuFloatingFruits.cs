@@ -13,6 +13,11 @@ namespace MeyveKavanozu.UI
         [SerializeField] Vector2 sizeRange = new Vector2(90f, 170f);
         [SerializeField] Vector2 speedRange = new Vector2(45f, 95f);   // referans piksel / sn
         [SerializeField] float alpha = 0.55f;
+        [SerializeField] RectTransform[] keepClear;                   // logo: meyveler yaklaşınca solar
+        [SerializeField] float keepClearInset = 60f;                  // yazı kutusu görünen yazıdan geniş
+        [SerializeField] float fadeDistance = 70f;
+
+        readonly Vector3[] corners = new Vector3[4];
 
         struct Item
         {
@@ -60,6 +65,26 @@ namespace MeyveKavanozu.UI
             it.rect.localEulerAngles = new Vector3(0f, 0f, Random.Range(0f, 360f));
         }
 
+        // 0 = korunan alanın üstünde, 1 = yeterince uzakta.
+        float Visibility(RectTransform fruit)
+        {
+            float v = 1f;
+            Vector2 c = area.InverseTransformPoint(fruit.position);
+            float radius = fruit.sizeDelta.x * 0.5f;
+            foreach (var zone in keepClear)
+            {
+                if (zone == null) continue;
+                zone.GetWorldCorners(corners);
+                Vector2 min = area.InverseTransformPoint(corners[0]);
+                Vector2 max = area.InverseTransformPoint(corners[2]);
+                float dx = Mathf.Max(0f, min.x + keepClearInset - c.x, c.x - (max.x - keepClearInset));
+                float dy = Mathf.Max(0f, min.y - c.y, c.y - max.y);
+                float gap = Mathf.Sqrt(dx * dx + dy * dy) - radius;
+                v = Mathf.Min(v, Mathf.Clamp01(gap / fadeDistance));
+            }
+            return v;
+        }
+
         void Update()
         {
             float dt = Time.unscaledDeltaTime, t = Time.unscaledTime;
@@ -73,6 +98,7 @@ namespace MeyveKavanozu.UI
                 it.rect.anchoredPosition = p;
                 it.rect.localEulerAngles += new Vector3(0f, 0f, it.spin * dt);
                 if (p.y - it.rect.sizeDelta.y > r.yMax) Respawn(ref it, 0f);
+                it.image.color = new Color(1f, 1f, 1f, alpha * Visibility(it.rect));
             }
         }
     }
