@@ -147,6 +147,9 @@ def cmd_icon_preview(cfg):
     p = os.path.join(d, "ikon_varyantlari.png")
     icon.preview(cfg).convert("RGB").save(p, optimize=True)
     print("yazıldı:", p)
+    p = os.path.join(d, "ikon_armut.png")
+    icon.preview_grid(cfg).convert("RGB").save(p, optimize=True)
+    print("yazıldı:", p)
 
 
 def cmd_ui_preview(cfg):

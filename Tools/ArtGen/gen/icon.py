@@ -114,11 +114,93 @@ def _shake(cfg):
     return fg
 
 
-VARIANTS = {"A": ("Karpuz", _watermelon), "B": ("Kavanoz", _jar), "C": ("Sallama", _shake)}
+# ---- Armutlu varyantlar ----
+
+def _pear_solo(cfg):
+    fg = _layer()
+    _shadow(fg, 54, 82, 18, 3.5, cfg["palette"]["shadow"], 110)
+    _place(fg, _fruit("Armut", 47), 54, 53)
+    return fg
+
+
+def _rays(bg):
+    """Arka plana merkezden yayılan yumuşak ışınlar."""
+    rays = Image.new("RGBA", bg.size)
+    d = ImageDraw.Draw(rays)
+    c, r = SIZE / 2, SIZE
+    for i in range(14):
+        a = math.radians(i * 360 / 14)
+        b = a + math.radians(360 / 28)
+        d.polygon([(c, c), (c + r * math.cos(a), c + r * math.sin(a)), (c + r * math.cos(b), c + r * math.sin(b))],
+                  fill=(255, 255, 255, 55))
+    bg.alpha_composite(rays)
+
+
+def _pear_close(cfg):
+    """Yakın plan: hafif eğik, kareyi dolduran armut."""
+    fg = _layer()
+    _place(fg, _fruit("Armut", 58, -10), 54, 55)
+    return fg
+
+
+def _pear_friends(cfg):
+    fg = _layer()
+    _shadow(fg, 54, 81, 25, 4, cfg["palette"]["shadow"], 110)
+    _place(fg, _fruit("Portakal", 23, 14), 35, 65)
+    _place(fg, _fruit("Cilek", 21, -16), 73, 66)
+    _place(fg, _fruit("Armut", 39), 54, 48)
+    _place(fg, _fruit("Kiraz", 13, 10), 49, 75)
+    return fg
+
+
+def _pear_jar(cfg):
+    p = cfg["palette"]
+    fg = _layer()
+    _shadow(fg, 54, 81, 23, 3.5, p["shadow"], 110)
+    box = [31 * K, 30 * K, 77 * K, 80 * K]
+    glass = _layer()
+    ImageDraw.Draw(glass).rounded_rectangle(box, radius=11 * K, fill=_rgba(p["glass"], 235))
+    fg.alpha_composite(glass)
+    _place(fg, _fruit("Cilek", 15, 14), 67, 69)
+    _place(fg, _fruit("Uzum", 15, -12), 41, 70)
+    _place(fg, _fruit("Armut", 33, -6), 54, 54)
+    d = ImageDraw.Draw(fg)
+    d.rounded_rectangle(box, radius=11 * K, outline=_rgba(p["outline"]), width=round(1.6 * K))
+    d.rounded_rectangle([28 * K, 26 * K, 80 * K, 34 * K], radius=4 * K, fill=_rgba(p["glass"]),
+                        outline=_rgba(p["outline"]), width=round(1.6 * K))
+    d.rounded_rectangle([32 * K, 28 * K, 52 * K, 29.6 * K], radius=0.8 * K, fill=(255, 255, 255, 230))
+    return _shrink(fg, 0.93)
+
+
+def _pear_shake(cfg):
+    p = cfg["palette"]
+    fg = _layer()
+    _motion_arc(fg, 54, 54, 29, 150, 210, 2.6, p["outline"])
+    _motion_arc(fg, 54, 54, 29, -30, 30, 2.6, p["outline"])
+    _place(fg, _fruit("Armut", 40, 18), 54, 55)
+    return fg
+
+
+def _pear_pile(cfg):
+    """Armut önde, büyük meyveler arkada alttan taşar (dolu ve renkli kadraj)."""
+    fg = _layer()
+    _place(fg, _fruit("Karpuz", 38, 16), 29, 76)
+    _place(fg, _fruit("Portakal", 32, -16), 80, 75)
+    _place(fg, _fruit("Armut", 43), 54, 52)
+    return fg
+
+
+VARIANTS = {"A": ("Karpuz", _watermelon), "B": ("Kavanoz", _jar), "C": ("Sallama", _shake),
+            "D": ("Armut", _pear_solo), "E": ("Yakın plan", _pear_close), "F": ("Arkadaşlar", _pear_friends),
+            "G": ("Kavanozda", _pear_jar), "H": ("Sallanan", _pear_shake), "I": ("Meyve yığını", _pear_pile)}
+RAYS = {"E", "H"}
 
 
 def layers(cfg, key):
-    return _background(cfg["icon"]["backgrounds"][key]), VARIANTS[key][1](cfg)
+    bg = _background(cfg["icon"]["backgrounds"][key])
+    if key in RAYS:
+        _rays(bg)
+    return bg, VARIANTS[key][1](cfg)
 
 
 def masked(cfg, key):
@@ -144,7 +226,7 @@ def preview(cfg):
     ink = (60, 40, 35)
     d.text((40, 24), "Uygulama ikonu: tam kare (iOS / mağaza) · daire · squircle · 96 px · 48 px",
            font=sheets.font(30), fill=ink)
-    for row, (key, (label, _)) in enumerate(VARIANTS.items()):
+    for row, (key, label) in enumerate((k, VARIANTS[k][0]) for k in "ABC"):
         y = 90 + row * 365
         img = masked(cfg, key)
         d.text((40, y + 130), key, font=sheets.font(72), fill=ink)
@@ -156,4 +238,20 @@ def preview(cfg):
         for size in (96, 48):
             sheet.alpha_composite(_clip(img.resize((size, size), Image.LANCZOS), 0.24), (x, y + 160 - size // 2))
             x += size + 24
+    return sheet
+
+
+def preview_grid(cfg, keys="DEFGHI"):
+    """Sayfa başına çok varyant: büyük squircle, yanında daire ve 48 px."""
+    cols, cw, ch = 3, 500, 480
+    rows = (len(keys) + cols - 1) // cols
+    sheet = sheets.vertical_gradient(cols * cw + 20, rows * ch + 20, "#FFFFFF", "#ECECEC").convert("RGBA")
+    d = ImageDraw.Draw(sheet)
+    for i, key in enumerate(keys):
+        x, y = 30 + (i % cols) * cw, 20 + (i // cols) * ch
+        img = masked(cfg, key)
+        sheet.alpha_composite(_clip(img.resize((360, 360), Image.LANCZOS), 0.24), (x, y))
+        sheet.alpha_composite(_clip(img.resize((96, 96), Image.LANCZOS), 0.5), (x + 372, y + 60))
+        sheet.alpha_composite(_clip(img.resize((48, 48), Image.LANCZOS), 0.24), (x + 396, y + 200))
+        d.text((x, y + 375), f"{key}  {VARIANTS[key][0]}", font=sheets.font(40), fill=(60, 40, 35))
     return sheet
