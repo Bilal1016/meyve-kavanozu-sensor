@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace MeyveKavanozu.UI
 {
-    // Ayarlar: müzik ve efekt sesi (ses sistemi Faz 5'te okur), eğim hassasiyeti, kalibrasyon, lisanslar.
+    // Ayarlar: müzik ve efekt sesi (AudioManager anında uygular), eğim hassasiyeti, kalibrasyon, lisanslar.
     // Değerler anında SaveData'ya yazılır, panel kapanınca diske kaydedilir.
     // Kalibrasyon: Game sahnesinde SensorHub'ın sağlayıcısı kullanılır (aynı sensörü iki sağlayıcı
     // açıp kapatmasın); ana menüde panel kendi sağlayıcısını kısa süre için açar.
@@ -36,8 +36,8 @@ namespace MeyveKavanozu.UI
             music.SetValueWithoutNotify(SaveData.MusicVolume);
             sfx.SetValueWithoutNotify(SaveData.SfxVolume);
             sensitivity.SetValueWithoutNotify(SaveData.ShakeSensitivity);
-            music.onValueChanged.AddListener(v => { SaveData.MusicVolume = v; Labels(); });
-            sfx.onValueChanged.AddListener(v => { SaveData.SfxVolume = v; Labels(); });
+            music.onValueChanged.AddListener(v => { SaveData.MusicVolume = v; Labels(); UiSignals.RaiseVolumeChanged(); });
+            sfx.onValueChanged.AddListener(v => { SaveData.SfxVolume = v; Labels(); UiSignals.RaiseVolumeChanged(); });
             sensitivity.onValueChanged.AddListener(v =>
             {
                 SaveData.ShakeSensitivity = Mathf.Round(v * 10f) / 10f; // 0.1 adım

@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 393c9955245c34740ae18143ff454155, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: MeyveKavanozu.Runtime::MeyveKavanozu.Audio.AudioLibrary
+  mixer: {fileID: 24100000, guid: e517fa6bb3f3b4847a607f25f0920b49, type: 2}
+  musicGroup: {fileID: 1386786265610264426, guid: e517fa6bb3f3b4847a607f25f0920b49, type: 2}
+  sfxGroup: {fileID: -828351250288502368, guid: e517fa6bb3f3b4847a607f25f0920b49, type: 2}
+  music: {fileID: 0}
+  musicBaseVolume: 0.6
+  pauseDuckDb: -10
+  duckSeconds: 0.25
+  sfxVoices: 8
+  mergeSemitonesPerLevel: 1
+  cues:
+  - id: 0
+    clips: []
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.05
+    maxVoices: 2
+    priority: 1
+    delay: 0
+  - id: 1
+    clips: []
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 1
+    delay: 0
+  - id: 2
+    clips: []
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 1
+    delay: 0
+  - id: 3
+    clips: []
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 1
+    delay: 0
+  - id: 4
+    clips: []
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.06
+    cooldown: 0
+    maxVoices: 2
+    priority: 1
+    delay: 0
+  - id: 5
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.04
+    maxVoices: 4
+    priority: 2
+    delay: 0
+  - id: 6
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 4
+    delay: 0
+  - id: 7
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0
+  - id: 8
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0.45
+  - id: 9
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0
+  - id: 10
+    clips: []
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    cooldown: 0.12
+    maxVoices: 2
+    priority: 1
+    delay: 0
+  - id: 11
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0
+  - id: 12
+    clips: []
+    volume: 0.35
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.05
+    maxVoices: 1
+    priority: 0
+    delay: 0
+  - id: 13
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 4
+    delay: 0
+  - id: 14
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0
+  - id: 15
+    clips: []
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxVoices: 1
+    priority: 3
+    delay: 0

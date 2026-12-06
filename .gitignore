@@ -157,3 +157,6 @@ Tools/ArtGen/out/
 /AgentScripts/
 /Builds/
 Tools/ArtGen/fonts_trial/
+
+# Dinleme adayları (indirilen paketler; seçilenler Assets/_Project/Audio altına kopyalanır)
+Tools/AudioCandidates/

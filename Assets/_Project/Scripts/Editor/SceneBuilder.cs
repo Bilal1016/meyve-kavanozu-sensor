@@ -24,6 +24,7 @@ namespace MeyveKavanozu.EditorTools
             ProjectSetup.CreateFolders();
             UiArtInstaller.Install();          // UI atlas, font, tema (tekrar çalıştırılabilir)
             CreditsExporter.Export();
+            AudioInstaller.Install();          // mixer + AudioLibrary (tekrar çalıştırılabilir)
             MenuSceneBuilder.BuildBoot();
             MenuSceneBuilder.BuildMainMenu();
             GameSceneBuilder.BuildGameScene();

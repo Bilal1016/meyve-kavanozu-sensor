@@ -22,6 +22,12 @@ namespace MeyveKavanozu.Core
         public static event Action ShakeStarted;
         public static event Action ShakeEnded;
         public static event Action TutorialShown;
+        public static event Action Dropped;
+        public static event Action<int> Merged;               // oluşan seviye
+        public static event Action WatermelonPopped;
+        public static event Action<float> ShakeImpulse;       // güç 0..1
+        public static event Action<bool> PauseChanged;
+        public static event Action VolumeChanged;             // ayarlardaki ses kaydırıcıları
 
         public static void RaiseButtonClicked() => ButtonClicked?.Invoke();
         public static void RaisePanelOpened(Panel p) => PanelOpened?.Invoke(p);
@@ -35,6 +41,12 @@ namespace MeyveKavanozu.Core
         public static void RaiseShakeStarted() => ShakeStarted?.Invoke();
         public static void RaiseShakeEnded() => ShakeEnded?.Invoke();
         public static void RaiseTutorialShown() => TutorialShown?.Invoke();
+        public static void RaiseDropped() => Dropped?.Invoke();
+        public static void RaiseMerged(int level) => Merged?.Invoke(level);
+        public static void RaiseWatermelonPopped() => WatermelonPopped?.Invoke();
+        public static void RaiseShakeImpulse(float strength) => ShakeImpulse?.Invoke(strength);
+        public static void RaisePauseChanged(bool paused) => PauseChanged?.Invoke(paused);
+        public static void RaiseVolumeChanged() => VolumeChanged?.Invoke();
 
         // Proje ayarlarında domain reload kapalı: statik olaylar Play mode'lar arasında taşınmasın.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -43,6 +55,8 @@ namespace MeyveKavanozu.Core
             ButtonClicked = null; PanelOpened = null; PanelClosed = null; SceneTransitionStarted = null;
             ScoreTicked = null; NewBest = null; GameOver = null; QuestCompleted = null; ChargeGained = null;
             ShakeStarted = null; ShakeEnded = null; TutorialShown = null;
+            Dropped = null; Merged = null; WatermelonPopped = null; ShakeImpulse = null;
+            PauseChanged = null; VolumeChanged = null;
         }
     }
 }

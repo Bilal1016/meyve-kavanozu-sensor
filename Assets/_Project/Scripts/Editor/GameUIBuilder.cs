@@ -23,6 +23,7 @@ namespace MeyveKavanozu.EditorTools
             public FruitDropper dropper;
             public QuestManager quests;
             public ShakeController shake;
+            public MergeSystem merge;
             public SensorHub sensors;
             public FruitChain chain;
             public GameConfig config;
@@ -83,6 +84,8 @@ namespace MeyveKavanozu.EditorTools
             Set(hooks, "game", r.game);
             Set(hooks, "quests", r.quests);
             Set(hooks, "shake", r.shake);
+            Set(hooks, "merge", r.merge);
+            Set(hooks, "dropper", r.dropper);
         }
 
         // ---------------- HUD parçaları ----------------

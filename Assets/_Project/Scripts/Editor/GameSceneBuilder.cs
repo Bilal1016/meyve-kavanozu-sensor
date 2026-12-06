@@ -163,7 +163,7 @@ namespace MeyveKavanozu.EditorTools
 
             GameUIBuilder.Build(new GameUIBuilder.Refs
             {
-                game = game, score = score, dropper = dropper, quests = quests, shake = shake, sensors = sensors,
+                game = game, score = score, dropper = dropper, quests = quests, shake = shake, sensors = sensors, merge = merges,
                 chain = chain, config = config, cam = camGo.GetComponent<Camera>(),
                 circle = circle, vignette = vignette, edgeH = edgeH, edgeV = edgeV
             });
