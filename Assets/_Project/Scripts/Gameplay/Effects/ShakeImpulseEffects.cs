@@ -41,6 +41,7 @@ namespace MeyveKavanozu.Gameplay
                 actionOnRelease: s => s.gameObject.SetActive(false),
                 actionOnDestroy: s => { if (s != null) Destroy(s.gameObject); },
                 collectionCheck: false, defaultCapacity: 12, maxSize: 40);
+            PoolPrewarm.Fill(swooshes, 20);
         }
 
         void OnEnable() => shake.OnImpulse += Play;

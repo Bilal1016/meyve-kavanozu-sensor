@@ -29,6 +29,7 @@ namespace MeyveKavanozu.Gameplay
         TiltGravity tilt;
         ShakeDetector detector;
         float endTime, returnStart;
+        float savedSensitivity, savedTiltOffset; // PlayerPrefs her karede okunmasın
         Vector2 returnFrom;
 
         public event Action OnShakeStarted;
@@ -46,14 +47,27 @@ namespace MeyveKavanozu.Gameplay
 
         void Awake() => baseGravity = Physics2D.gravity;
 
-        void OnEnable() => quests.OnChargesChanged += HandleCharges;
+        void OnEnable()
+        {
+            quests.OnChargesChanged += HandleCharges;
+            game.OnStateChanged += HandleState;
+        }
 
         void OnDisable()
         {
             quests.OnChargesChanged -= HandleCharges;
+            game.OnStateChanged -= HandleState;
             // Güvenlik: sahne yeniden yüklenirken (Restart) ya da Play mode biterken yerçekimi
             // global olduğu için mutlaka eski haline dönmeli.
             Physics2D.gravity = baseGravity;
+        }
+
+        // Ayarlar duraklatmada değişebilir: moda dönüşte yeniden okunur (ilk girişte de buradan).
+        void HandleState(GameState state)
+        {
+            if (state != GameState.ShakeMode) return;
+            savedSensitivity = SaveData.ShakeSensitivity;
+            savedTiltOffset = SaveData.TiltOffsetDeg;
         }
 
         void OnApplicationQuit() => Physics2D.gravity = baseGravity;
@@ -101,12 +115,12 @@ namespace MeyveKavanozu.Gameplay
                 detector.Threshold = s.shakeThreshold;
                 detector.Cooldown = s.impulseCooldown;
                 detector.FullStrengthRatio = s.fullStrengthRatio;
-                detector.Sensitivity = SaveData.ShakeSensitivity;
+                detector.Sensitivity = savedSensitivity;
 
                 if (p.HasTilt)
                 {
                     // Ayarlar > Kalibre et: oyuncunun rahat tutuşu "aşağı" sayılır.
-                    var g = TiltCalibration.Apply(p.Gravity, SaveData.TiltOffsetDeg);
+                    var g = TiltCalibration.Apply(p.Gravity, savedTiltOffset);
                     var dir = tilt.Update(g, Time.deltaTime);
                     Physics2D.gravity = dir * baseGravity.magnitude;
                 }

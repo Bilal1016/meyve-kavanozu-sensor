@@ -58,14 +58,17 @@ namespace MeyveKavanozu.Gameplay
                 actionOnGet: s => s.gameObject.SetActive(true),
                 actionOnRelease: s => s.gameObject.SetActive(false),
                 actionOnDestroy: s => { if (s != null) Destroy(s.gameObject); },
-                collectionCheck: false, defaultCapacity: 16, maxSize: 64);
+                collectionCheck: false, defaultCapacity: 32, maxSize: 96);
 
             texts = new ObjectPool<TextMeshPro>(
                 createFunc: CreateText,
                 actionOnGet: t => t.gameObject.SetActive(true),
                 actionOnRelease: t => t.gameObject.SetActive(false),
                 actionOnDestroy: t => { if (t != null) Destroy(t.gameObject); },
-                collectionCheck: false, defaultCapacity: 8, maxSize: 32);
+                collectionCheck: false, defaultCapacity: 40, maxSize: 64);
+
+            PoolPrewarm.Fill(pulses, 32);
+            PoolPrewarm.Fill(texts, 40);
         }
 
         void OnEnable() => mergeSystem.OnMerge += HandleMerge;
