@@ -93,8 +93,7 @@ MonoBehaviour:
     priority: 4
     delay: 0
   - id: 7
-    clips:
-    - {fileID: 8300000, guid: 7f6c233e0ca35e14d83da88e43563060, type: 3}
+    clips: []
     volume: 1
     pitch: 1
     pitchJitter: 0

@@ -254,6 +254,7 @@ Stil karşılaştırması, meyve tablosu, küçük meyve denemeleri ve çizgi ka
 ### Yapılanlar
 - **Ses sistemi:** `Audio/Main.mixer` (Master → Music, SFX), `AudioManager` (yalnızca `UiSignals` dinler), `AudioLibrary` (olay → klip, düzey, perde, bekleme, öncelik), `Tools > Build > Audio`. Yeni sinyaller: bırakma, birleşme (seviye), karpuz, sarsma itkisi, duraklatma, ses düzeyi.
 - **Sesler:** hepsi CC0 (Kenney Interface/Impact/Digital Audio/Music Jingles; müzik Not Jam "ChillMenu"). Adaylar `Tools/AudioCandidates` (git dışı) içinde tek sayfadan dinlenip proje sahibi tarafından seçildi. Dosya listesi `CREDITS.md`'de.
+- **İkinci tur ses seçimi:** melodili sesler yerine tok sesler istendi. Geçiş, oyun sonu, skor tıkı ve panel sesleri bırakma sesiyle aynı; karpuz `impactPunch_heavy_000`, sallama hakkı `impactMining_000`, yeni rekor `jingles_STEEL10`; görev tamamlama sessiz.
 - **Uygulama ikonu:** `artgen.py icon-preview` ile A–I varyantları; seçilen E (yakın plan armut, biraz küçültülmüş). Android adaptive/round/legacy, 1024 varsayılan ikon (iOS boyutlarını Unity üretir), Play Store 512 (`docs/store`). `Tools > Build > App Icons`.
 - **Cila (seçilen 4 madde):** menüde süzülen meyveler logoya yaklaşınca solar; Lisanslar ekranında geliştirici notları gizli ve yazılar büyük; görev ilerleme yazısı koyu.
 
