@@ -41,12 +41,12 @@
 <size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
 • <b>Buton: click_002.ogg</b>
 <size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
-• <b>Panel açılışı: maximize_006.ogg</b>
-<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
-• <b>Panel kapanışı: minimize_006.ogg</b>
-<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
-• <b>Sahne geçişi: maximize_008.ogg</b>
-<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Panel açılışı: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
+• <b>Panel kapanışı: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
+• <b>Sahne geçişi: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
 • <b>Görev tamamlandı: jingles_STEEL00.ogg</b>
 <size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
 • <b>Sallama hakkı: confirmation_004.ogg</b>
@@ -57,12 +57,12 @@
 <size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
 • <b>Sallama biter: highDown.ogg</b>
 <size=92%>Kenney Digital Audio: https://kenney.nl/assets/digital-audio · CC0 1.0</size>
-• <b>Skor sayacı: tick_002.ogg</b>
-<size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
+• <b>Skor sayacı: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
 • <b>Yeni rekor: jingles_SAX10.ogg</b>
 <size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
-• <b>Oyun sonu: jingles_PIZZI03.ogg</b>
-<size=92%>Kenney Music Jingles: https://kenney.nl/assets/music-jingles · CC0 1.0</size>
+• <b>Oyun sonu: impactSoft_medium_000.ogg</b>
+<size=92%>Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds · CC0 1.0</size>
 • <b>Öğretici: bong_001.ogg</b>
 <size=92%>Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds · CC0 1.0</size>
 

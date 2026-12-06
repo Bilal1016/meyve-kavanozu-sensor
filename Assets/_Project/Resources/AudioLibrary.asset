@@ -35,7 +35,7 @@ MonoBehaviour:
   - id: 1
     clips:
     - {fileID: 8300000, guid: 1d194bdd5a52fe142abae3bf5753fce8, type: 3}
-    volume: 0.5
+    volume: 0.6
     pitch: 1
     pitchJitter: 0
     cooldown: 0
@@ -45,7 +45,7 @@ MonoBehaviour:
   - id: 2
     clips:
     - {fileID: 8300000, guid: 7e90bccbaccde7a4a99e702bac257618, type: 3}
-    volume: 0.5
+    volume: 0.6
     pitch: 1
     pitchJitter: 0
     cooldown: 0
@@ -55,7 +55,7 @@ MonoBehaviour:
   - id: 3
     clips:
     - {fileID: 8300000, guid: 549a646355dfacd4b90574cd5685bfab, type: 3}
-    volume: 0.5
+    volume: 0.6
     pitch: 1
     pitchJitter: 0
     cooldown: 0
@@ -165,7 +165,7 @@ MonoBehaviour:
   - id: 14
     clips:
     - {fileID: 8300000, guid: 2c418363579ab3f4a9c0c78ad10c862c, type: 3}
-    volume: 1
+    volume: 0.6
     pitch: 1
     pitchJitter: 0
     cooldown: 0

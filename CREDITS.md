@@ -50,17 +50,17 @@ Kural: yalnızca CC0, MIT, OFL ya da ticari kullanıma açıkça izin veren ücr
 | Meyve bırakma: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/Drop_01.ogg` |
 | Karpuz patlaması: jingles_STEEL10.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/WatermelonPop_01.ogg` |
 | Buton: click_002.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Button_01.ogg` |
-| Panel açılışı: maximize_006.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/PanelOpen_01.ogg` |
-| Panel kapanışı: minimize_006.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/PanelClose_01.ogg` |
-| Sahne geçişi: maximize_008.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Transition_01.ogg` |
+| Panel açılışı: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/PanelOpen_01.ogg` |
+| Panel kapanışı: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/PanelClose_01.ogg` |
+| Sahne geçişi: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/Transition_01.ogg` |
 | Görev tamamlandı: jingles_STEEL00.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/Quest_01.ogg` |
 | Sallama hakkı: confirmation_004.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Charge_01.ogg` |
 | Sallama başlar: highUp.ogg | Kenney Digital Audio: https://kenney.nl/assets/digital-audio | CC0 1.0 | `Audio/SFX/ShakeStart_01.ogg` |
 | Sallama itkisi: impactSoft_heavy_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/ShakeImpulse_01.ogg` |
 | Sallama biter: highDown.ogg | Kenney Digital Audio: https://kenney.nl/assets/digital-audio | CC0 1.0 | `Audio/SFX/ShakeEnd_01.ogg` |
-| Skor sayacı: tick_002.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/ScoreTick_01.ogg` |
+| Skor sayacı: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/ScoreTick_01.ogg` |
 | Yeni rekor: jingles_SAX10.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/NewBest_01.ogg` |
-| Oyun sonu: jingles_PIZZI03.ogg | Kenney Music Jingles: https://kenney.nl/assets/music-jingles | CC0 1.0 | `Audio/SFX/GameOver_01.ogg` |
+| Oyun sonu: impactSoft_medium_000.ogg | Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds | CC0 1.0 | `Audio/SFX/GameOver_01.ogg` |
 | Öğretici: bong_001.ogg | Kenney Interface Sounds: https://kenney.nl/assets/interface-sounds | CC0 1.0 | `Audio/SFX/Tutorial_01.ogg` |
 
 ## Lisans metinleri
