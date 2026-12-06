@@ -129,3 +129,10 @@ candidates = [
   ["LilitaOne.ttf", "Lilita One", 0],
 ]
 kit_font = 1   # karşılaştırmada UI kiti yazıları için aday sırası (Baloo 2)
+
+# ---------------- Uygulama ikonu (python artgen.py icon-preview) ----------------
+# Katmanlar Android adaptive ikon ölçüsünde: 108 birimlik tuval, maske 72, güvenli daire 66.
+[icon.backgrounds]
+A = ["#FF9A8B", "#F2606E"]   # üst → alt
+B = ["#FFE3A3", "#FF9E80"]
+C = ["#FFD35C", "#FF8A4C"]

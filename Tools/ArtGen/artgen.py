@@ -8,6 +8,7 @@ Kullanım (Tools/ArtGen klasöründe, sanal ortamla):
     .venv\\Scripts\\python artgen.py fruits          # meyveler: source/fruits → işlem → Art/Fruits
     .venv\\Scripts\\python artgen.py fruits-preview  # meyve işleminin önce/sonra karşılaştırması (out/)
     .venv\\Scripts\\python artgen.py ui              # arayüz kiti (seçili varyant): butonlar, paneller, ikonlar → Art/UI
+    .venv\\Scripts\\python artgen.py icon-preview    # uygulama ikonu varyantları (docs/screenshots/faz5)
     .venv\\Scripts\\python artgen.py ui-preview      # UI stil + font karşılaştırması (docs/screenshots/faz4)
 Renk ve stil ayarları style.toml'dadır. Jar/Background klasörlerine Unity'nin 9-slice/ppu bilgisi
 için slices.json yazılır (ArtImportPostprocessor okur).
@@ -30,7 +31,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from gen import background, eyes, fx, jar, sheets, thicken, ui, ui_preview  # noqa: E402
+from gen import background, eyes, fx, icon, jar, sheets, thicken, ui, ui_preview  # noqa: E402
 
 SOURCE_FRUITS = os.path.join(HERE, "source", "fruits")
 
@@ -139,6 +140,15 @@ def cmd_fruits_preview(cfg):
     print("yazıldı:", p)
 
 
+def cmd_icon_preview(cfg):
+    """Uygulama ikonu varyantları: tam kare, daire/squircle maske ve küçük boylar."""
+    d = os.path.normpath(os.path.join(HERE, "..", "..", "docs", "screenshots", "faz5"))
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "ikon_varyantlari.png")
+    icon.preview(cfg).convert("RGB").save(p, optimize=True)
+    print("yazıldı:", p)
+
+
 def cmd_ui_preview(cfg):
     """Faz 4 UI stil karşılaştırması: 3 varyant, HUD maketleri, font adayları (fonts_trial/)."""
     sheet = ui_preview.build(cfg)
@@ -157,6 +167,7 @@ COMMANDS = {
     "ui": lambda cfg: write_set(cfg, "UI", ui.production_set(cfg)),
     "fruits-preview": cmd_fruits_preview,
     "ui-preview": cmd_ui_preview,
+    "icon-preview": cmd_icon_preview,
 }
 
 
